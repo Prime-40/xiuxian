@@ -1,0 +1,2215 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>问道长生 · 凡人流修仙demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --ink:#0b0a0e; --ink2:#121017; --panel:#181521; --panel2:#201b2b; --panel3:#272134;
+    --rule:#3a3048; --rule2:#4b3f5c;
+    --gold:#c9973f; --goldb:#eebe63; --jade:#4f9a7c; --jadeb:#7cc9a6;
+    --bone:#ece4d8; --dim:#a094ad; --dim2:#7d7189;
+    --red:#a53b3b; --redb:#e0705c; --purple:#8b5fbf; --blue:#4a7fb5;
+    --t-mortal:#6b6472; --t-low:#5f8a5f; --t-mid:#4a7fb5; --t-high:#8b5fbf; --t-top:#eebe63; --t-bad:#a53b3b;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--bone);font-family:var(--serif);min-height:100%}
+  body{background:radial-gradient(ellipse 60% 45% at 15% 0%,rgba(201,151,63,.07),transparent 60%),radial-gradient(ellipse 55% 40% at 100% 100%,rgba(79,154,124,.09),transparent 60%),var(--ink)}
+  /* 灵气粒子——散落在全屏背景上的微光 */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%,rgba(238,190,99,.30),transparent),
+      radial-gradient(1.5px 1.5px at 88% 12%,rgba(238,190,99,.22),transparent),
+      radial-gradient(1px 1px at 67% 55%,rgba(124,201,166,.25),transparent),
+      radial-gradient(1px 1px at 23% 72%,rgba(124,201,166,.18),transparent),
+      radial-gradient(1px 1px at 45% 30%,rgba(238,190,99,.20),transparent),
+      radial-gradient(1px 1px at 78% 80%,rgba(238,190,99,.15),transparent),
+      radial-gradient(1px 1px at 35% 88%,rgba(124,201,166,.20),transparent),
+      radial-gradient(1.2px 1.2px at 55% 8%,rgba(238,190,99,.18),transparent),
+      radial-gradient(1px 1px at 92% 65%,rgba(124,201,166,.16),transparent),
+      radial-gradient(1px 1px at 8% 50%,rgba(238,190,99,.14),transparent)}
+  /* 自定义滚动条——暗色主题 */
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--ink2)}
+  ::-webkit-scrollbar-thumb{background:var(--rule2);border-radius:3px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--dim2)}
+  /* 突破按钮脉冲 */
+  @keyframes brkpulse{0%,100%{box-shadow:0 0 0 0 rgba(201,151,63,.35),inset 0 0 0 1px var(--goldb)}50%{box-shadow:0 0 0 10px rgba(201,151,63,0),inset 0 0 0 2px var(--goldb)}}
+  .wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px);position:relative;z-index:1}
+  header.top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:18px}
+  header.top h1{margin:0;font-size:clamp(19px,2.6vw,26px);letter-spacing:.05em;text-shadow:0 0 18px rgba(238,190,99,.15)}
+  header.top h1 em{font-style:normal;color:var(--goldb)}
+  header.top .sub{font-family:var(--sans);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim2)}
+
+  /* ===== birth screen ===== */
+  .birth-head{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  @media(max-width:760px){.birth-head{grid-template-columns:1fr}}
+  .fate-card{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;position:relative;overflow:hidden}
+  .fate-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 88% 12%,rgba(201,151,63,.10),transparent 55%);pointer-events:none}
+  .fate-card .cap{font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);margin-bottom:8px}
+  .fate-card .val{font-size:20px;letter-spacing:.04em;margin-bottom:6px}
+  .fate-card .note{font-size:12.5px;line-height:1.65;color:var(--dim)}
+  .fate-card.root .val{color:var(--goldb)}
+  .rootbar{display:flex;gap:3px;margin-top:10px}
+  .rootbar i{flex:1;height:4px;background:var(--ink2);border:1px solid var(--rule)}
+  .rootbar i.on{background:linear-gradient(90deg,var(--gold),var(--goldb));border-color:var(--gold)}
+
+  .cc-intro{font-size:14px;line-height:1.8;color:var(--dim);margin:0 0 14px}
+  .cc-intro b{color:var(--goldb)}
+  .talent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-bottom:16px}
+  .tcard{border:1px solid var(--rule);background:var(--panel);padding:12px 14px;cursor:pointer;transition:transform .13s,border-color .13s,background .13s;position:relative}
+  .tcard:hover{transform:translateY(-2px);border-color:var(--rule2)}
+  .tcard.picked{background:var(--panel2);border-color:var(--goldb);box-shadow:inset 0 0 0 1px var(--goldb)}
+  .tcard.picked::after{content:"✓";position:absolute;top:9px;right:11px;color:var(--goldb);font-size:13px}
+  .tcard .tier{display:inline-block;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;padding:1px 7px;border:1px solid currentColor;margin-bottom:7px}
+  .tcard h3{margin:0 0 5px;font-size:14.5px}
+  .tcard p{margin:0;font-size:12px;line-height:1.6;color:var(--dim)}
+  .tcard .eff{margin-top:7px;font-family:var(--sans);font-size:11px;color:var(--jadeb)}
+  .tcard .eff.neg{color:var(--redb)}
+  .tier-凡品{color:var(--t-mortal)} .tier-下品{color:var(--t-low)} .tier-中品{color:var(--t-mid)}
+  .tier-上品{color:var(--t-high)} .tier-极品{color:var(--t-top)} .tier-劣品{color:var(--t-bad)}
+  .tcard.t-极品{border-color:rgba(238,190,99,.4)} .tcard.t-上品{border-color:rgba(139,95,191,.4)}
+  .tcard.t-劣品{border-color:rgba(165,59,59,.4)}
+  .cc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cc-foot .cnt{font-family:var(--sans);font-size:13px;color:var(--dim)}
+  .cc-foot .cnt b{color:var(--goldb)}
+  .btn{font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;background:var(--gold);color:var(--ink);border:none;padding:11px 20px;cursor:pointer;font-weight:700}
+  .btn:hover:not(:disabled){background:var(--goldb)}
+  .btn:disabled{opacity:.32;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--rule);font-weight:400}
+  .btn.ghost:hover{color:var(--bone);border-color:var(--rule2);background:transparent}
+
+  /* ===== game ===== */
+  #game{display:none} #game.on{display:block}
+  .stage{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+  @media(max-width:940px){.stage{grid-template-columns:1fr}}
+  .scene{border:1px solid var(--rule);border-top-color:rgba(201,151,63,.20);background:var(--panel);min-height:190px;padding:20px 22px;box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 0 60px rgba(201,151,63,.03);display:flex;flex-direction:column}
+  .scene .yr{font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2);margin-bottom:10px}
+  .say{font-size:15.5px;line-height:1.85;flex:1}
+  .say.load{color:var(--dim2);font-style:italic}
+
+  .chron{margin-top:14px;border:1px solid var(--rule);background:var(--panel);padding:14px 16px}
+  .chron h2{margin:0 0 9px;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);border-bottom:1px solid var(--rule);padding-bottom:7px}
+  .chron ul{list-style:none;margin:0;padding:0;max-height:180px;overflow-y:auto}
+  .chron li{font-size:12.5px;line-height:1.6;color:var(--dim);padding:5px 0;border-bottom:1px dashed var(--rule);display:flex;gap:10px}
+  .chron li:last-child{border-bottom:none}
+  .chron li .age{font-family:var(--sans);font-size:11px;color:var(--gold);flex-shrink:0;min-width:52px}
+  .chron li.big{color:var(--goldb)}
+  .chron li.bad{color:var(--redb)}
+
+  .side{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--rule);border-top-color:rgba(201,151,63,.28);background:var(--panel);padding:15px 16px;box-shadow:0 16px 36px rgba(0,0,0,.5),0 1px 0 rgba(201,151,63,.08) inset}
+  .card h2{margin:0 0 11px;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);border-bottom:1px solid var(--rule);padding-bottom:7px}
+  .realm-big{font-size:21px;color:var(--goldb);letter-spacing:.05em;margin-bottom:3px;text-shadow:0 0 24px rgba(238,190,99,.25)}
+  .realm-sub{font-family:var(--sans);font-size:11.5px;color:var(--dim2);margin-bottom:12px}
+  .row{margin-bottom:12px}
+  .row .lb{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans);font-size:11.5px;color:var(--dim);margin-bottom:5px}
+  .row .lb b{font-variant-numeric:tabular-nums;color:var(--bone);font-weight:600}
+  .bar{height:7px;background:var(--ink2);border:1px solid var(--rule);position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--jade),var(--jadeb));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .bar i.gold{background:linear-gradient(90deg,var(--gold),var(--goldb))}
+  .bar i.hurt{background:linear-gradient(90deg,var(--red),var(--redb))}
+  .kv{display:flex;justify-content:space-between;font-family:var(--sans);font-size:12px;padding:5px 0;border-bottom:1px dashed var(--rule)}
+  .kv:last-child{border-bottom:none}
+  .kv span{color:var(--dim)} .kv b{color:var(--bone);font-weight:600}
+  .kv b.gold{color:var(--goldb)}
+  .tlist{list-style:none;margin:0;padding:0}
+  .tlist li{font-size:12px;line-height:1.5;color:var(--dim);padding:5px 0;border-bottom:1px dashed var(--rule)}
+  .tlist li:last-child{border-bottom:none}
+  .tlist li b{display:block;font-size:12.5px}
+
+  /* tabs */
+  .tabs{margin-top:16px;border:1px solid var(--rule);background:var(--panel)}
+  .tabbar{display:flex;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+  .tabbar button{flex:1;min-width:88px;font-family:var(--sans);font-size:12.5px;letter-spacing:.08em;background:transparent;color:var(--dim2);border:none;border-right:1px solid var(--rule);padding:12px 8px;cursor:pointer;transition:color .13s,background .13s}
+  .tabbar button:last-child{border-right:none}
+  .tabbar button:hover{color:var(--bone)}
+  .tabbar button.on{color:var(--goldb);background:var(--panel2)}
+  .tabpane{display:none;padding:16px} .tabpane.on{display:block}
+
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{font-family:var(--serif);font-size:14px;text-align:left;color:var(--bone);background:var(--panel2);border:1px solid var(--rule);padding:11px 16px;cursor:pointer;transition:border-color .13s,color .13s}
+  .opt:hover:not(:disabled){border-color:var(--goldb);color:var(--goldb)}
+  .opt:disabled{opacity:.32;cursor:not-allowed}
+  .opt .k{font-family:var(--sans);font-size:10px;letter-spacing:.1em;color:var(--gold);margin-right:9px}
+  .opt small{display:block;font-family:var(--sans);font-size:11px;color:var(--dim2);margin-top:3px}
+  .opt.breakthrough{border-color:var(--gold);background:rgba(201,151,63,.1);color:var(--goldb);animation:brkpulse 2.8s ease-in-out infinite}
+
+  .shop-grid,.bag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .item{border:1px solid var(--rule);background:var(--panel2);padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+  .item .nm{font-size:13.5px}
+  .item .nm .tg{font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;border:1px solid currentColor;padding:0 5px;margin-left:6px}
+  .item .ds{font-size:11.5px;line-height:1.55;color:var(--dim);flex:1}
+  .item .bt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .item .pr{font-family:var(--sans);font-size:12px;color:var(--goldb)}
+  .item button{font-family:var(--sans);font-size:11px;letter-spacing:.05em;background:transparent;border:1px solid var(--rule2);color:var(--bone);padding:5px 12px;cursor:pointer}
+  .item button:hover:not(:disabled){border-color:var(--goldb);color:var(--goldb)}
+  .item button:disabled{opacity:.3;cursor:not-allowed}
+  .item.owned{opacity:.55}
+  .shop-note{font-family:var(--sans);font-size:11.5px;color:var(--dim2);margin:0 0 12px;line-height:1.6}
+  .sec-h{font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:16px 0 9px}
+  .sec-h:first-child{margin-top:0}
+  .empty{font-family:var(--sans);font-size:12px;color:var(--dim2);font-style:italic}
+
+  .freerow{display:flex;gap:9px;border:1px solid var(--rule);background:var(--panel2);padding:4px 4px 4px 13px;align-items:center;margin-top:12px}
+  .freerow span{font-size:12.5px;color:var(--dim2);font-style:italic}
+  .freerow input{flex:1;background:transparent;border:none;color:var(--bone);font-family:var(--serif);font-size:14px;padding:9px 4px}
+  .freerow input:focus{outline:none}
+  .freerow button{font-family:var(--sans);font-size:11.5px;letter-spacing:.06em;background:var(--gold);color:var(--ink);border:none;padding:10px 15px;cursor:pointer;font-weight:600}
+  .freerow button:disabled{opacity:.4;cursor:not-allowed}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:var(--panel3);border:1px solid var(--gold);color:var(--goldb);font-family:var(--sans);font-size:12.5px;padding:10px 18px;z-index:99;opacity:0;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .err{display:none;margin-top:11px;border:1px solid var(--red);background:rgba(165,59,59,.12);color:var(--redb);font-family:var(--sans);font-size:12px;padding:9px 13px}
+  .err.on{display:block}
+  .hint{margin-top:12px;font-family:var(--sans);font-size:11px;color:var(--dim2);line-height:1.6}
+
+  .endcard{display:none;margin-top:16px;border:1px solid var(--gold);background:var(--panel2);padding:20px}
+  .endcard.on{display:block}
+  .endcard h3{margin:0 0 8px;font-size:19px;color:var(--goldb)}
+  .endcard p{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--dim)}
+  .endcard .stats{font-family:var(--sans);font-size:12px;color:var(--dim2);margin-bottom:14px;line-height:1.8}
+
+  /* ===================== 水墨场景 ===================== */
+  .vista{position:relative;border:1px solid var(--rule);background:#07060a;aspect-ratio:16/7;
+    overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);
+    --sky1:#1a1420;--sky2:#2b2130;--sky3:#4a3a35;--orb:#e8d7a8;--ink:#0a0910;--mist:rgba(236,228,216,.06)}
+  .vista-sky{position:absolute;inset:0;
+    background:linear-gradient(178deg,var(--sky1) 0%,var(--sky2) 46%,var(--sky3) 100%);transition:background 1.2s}
+  .vista-sky::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 70% 50% at 50% 100%,var(--mist),transparent 70%)}
+  .vista-orb{position:absolute;top:14%;right:15%;width:44px;height:44px;border-radius:50%;
+    background:var(--orb);opacity:.9;transition:background 1.2s,box-shadow 1.2s;
+    box-shadow:0 0 30px 12px color-mix(in srgb,var(--orb) 40%,transparent),0 0 80px 40px color-mix(in srgb,var(--orb) 14%,transparent)}
+  .vista-cloud{position:absolute;height:14%;border-radius:50%;background:rgba(236,228,216,.05);
+    filter:blur(9px);animation:drift linear infinite}
+  .vista-cloud.c1{width:46%;top:26%;left:-50%;animation-duration:64s}
+  .vista-cloud.c2{width:34%;top:40%;left:-40%;animation-duration:92s;animation-delay:-20s;opacity:.7}
+  .vista-cloud.c3{width:58%;top:15%;left:-60%;animation-duration:120s;animation-delay:-60s;opacity:.5}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(220%)}}
+  .ridge{position:absolute;left:-2%;right:-2%;bottom:0;background:var(--ink);transition:background 1.2s}
+  .ridge.r4{height:46%;opacity:.35;
+    clip-path:polygon(0 62%,9% 40%,17% 52%,27% 26%,38% 46%,49% 22%,60% 44%,71% 30%,82% 48%,92% 34%,100% 52%,100% 100%,0 100%)}
+  .ridge.r3{height:38%;opacity:.55;
+    clip-path:polygon(0 70%,7% 46%,15% 62%,24% 36%,34% 58%,45% 32%,57% 56%,68% 40%,79% 60%,90% 44%,100% 62%,100% 100%,0 100%)}
+  .ridge.r2{height:28%;opacity:.78;
+    clip-path:polygon(0 76%,11% 52%,21% 68%,32% 44%,44% 66%,56% 40%,67% 64%,78% 48%,89% 68%,100% 54%,100% 100%,0 100%)}
+  .ridge.r1{height:17%;opacity:1;
+    clip-path:polygon(0 84%,13% 62%,25% 78%,37% 56%,50% 74%,62% 52%,74% 72%,86% 58%,100% 76%,100% 100%,0 100%)}
+  .vista-figure{position:absolute;bottom:15%;left:50%;width:5px;height:13px;margin-left:-2.5px;
+    background:var(--ink);border-radius:2px 2px 0 0;opacity:.9;
+    box-shadow:0 0 0 1px rgba(236,228,216,.10)}
+  .vista-motes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
+  .vista-motes.on{opacity:1}
+  .vista-motes i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--orb);
+    box-shadow:0 0 6px 2px color-mix(in srgb,var(--orb) 50%,transparent);animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-320px);opacity:0}}
+  .vista-tag{position:absolute;left:13px;top:11px;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--bone);background:rgba(7,6,10,.6);border:1px solid rgba(236,228,216,.14);padding:4px 11px}
+  .vista-realmname{position:absolute;right:16px;bottom:11px;font-family:var(--display);
+    font-size:clamp(20px,3.4vw,34px);letter-spacing:.22em;color:rgba(236,228,216,.30);
+    text-shadow:0 2px 18px rgba(0,0,0,.7);pointer-events:none;transition:color 1s}
+  @media(prefers-reduced-motion:reduce){.vista-cloud,.vista-motes i{animation:none}}
+
+  /* ===================== 境界天梯 ===================== */
+  .ladder{display:flex;gap:0;margin-top:12px;border:1px solid var(--rule);background:var(--panel);overflow:hidden}
+  .lad{flex:1;position:relative;padding:9px 2px 8px;text-align:center;font-family:var(--sans);font-size:10.5px;
+    color:var(--dim2);border-right:1px solid var(--rule);transition:color .4s,background .4s;white-space:nowrap}
+  .lad:last-child{border-right:none}
+  .lad i{display:block;width:7px;height:7px;margin:0 auto 6px;border-radius:50%;
+    background:var(--ink2);box-shadow:inset 0 0 0 1px var(--rule2);transition:background .4s,box-shadow .4s}
+  .lad.done{color:var(--jadeb)}
+  .lad.done i{background:var(--jade);box-shadow:0 0 0 1px var(--jade)}
+  .lad.now{color:var(--goldb);background:rgba(201,151,63,.10)}
+  .lad.now i{background:var(--goldb);box-shadow:0 0 10px 3px rgba(238,190,99,.5);animation:pip 1.9s ease-in-out infinite}
+  @keyframes pip{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+  @media(prefers-reduced-motion:reduce){.lad.now i{animation:none}}
+  @media(max-width:700px){.lad{font-size:9px;letter-spacing:-.02em}}
+
+  /* ===================== 寿元圆环 ===================== */
+  .cardtop{position:relative;overflow:hidden}
+  .cardtop::before{content:"";position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle,rgba(201,151,63,.10),transparent 65%);pointer-events:none}
+  .realmhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .lifering{position:relative;width:76px;height:76px;flex-shrink:0}
+  .lifering svg{width:76px;height:76px;transform:rotate(-90deg)}
+  .lifering circle{fill:none;stroke-width:5}
+  .lr-bg{stroke:var(--ink2)}
+  .lr-fg{stroke:var(--jadeb);stroke-linecap:round;stroke-dasharray:201;stroke-dashoffset:0;
+    transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .6s}
+  .lr-fg.warn{stroke:var(--goldb)} .lr-fg.crit{stroke:var(--redb)}
+  .lr-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:var(--sans);line-height:1.1;pointer-events:none}
+  .lr-txt b{font-size:17px;color:var(--bone);font-variant-numeric:tabular-nums}
+  .lr-txt span{font-size:9.5px;color:var(--dim2)}
+  .bar.tall{height:9px}
+
+  /* ===================== 钱袋 ===================== */
+  .purse{display:flex;gap:8px;margin:12px 0}
+  .coin{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--panel2);padding:8px 10px}
+  .coin i{width:22px;height:22px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:11px;font-family:var(--display)}
+  .coin.stone i{background:linear-gradient(145deg,#3a2f18,#0f0c08);color:var(--goldb);box-shadow:inset 0 0 0 1px rgba(238,190,99,.45)}
+  .coin.silver i{background:linear-gradient(145deg,#2e3138,#0e1013);color:#c9d2dc;box-shadow:inset 0 0 0 1px rgba(201,210,220,.35)}
+  .coin b{font-family:var(--sans);font-size:13.5px;font-variant-numeric:tabular-nums}
+
+  /* ===================== 五行灵根图 ===================== */
+  .rootbox{display:flex;align-items:center;gap:12px;border:1px solid var(--rule);background:var(--panel2);
+    padding:10px 12px;margin-bottom:12px}
+  .rootdiag{position:relative;width:54px;height:54px;flex-shrink:0}
+  .rootdiag u{position:absolute;width:12px;height:12px;border-radius:50%;font-style:normal;
+    display:flex;align-items:center;justify-content:center;font-size:8px;text-decoration:none;
+    background:var(--ink2);box-shadow:inset 0 0 0 1px var(--rule2);color:var(--dim2);transition:all .5s}
+  .rootdiag u.on{color:var(--ink);font-weight:700}
+  .rootdiag u.e金.on{background:#d8cfa6;box-shadow:0 0 8px 2px rgba(216,207,166,.5)}
+  .rootdiag u.e木.on{background:#7cc9a6;box-shadow:0 0 8px 2px rgba(124,201,166,.5)}
+  .rootdiag u.e水.on{background:#7fb2d9;box-shadow:0 0 8px 2px rgba(127,178,217,.5)}
+  .rootdiag u.e火.on{background:#e0705c;box-shadow:0 0 8px 2px rgba(224,112,92,.5)}
+  .rootdiag u.e土.on{background:#c0a172;box-shadow:0 0 8px 2px rgba(192,161,114,.5)}
+  .rootdiag u.e雷.on{background:#b9a0e8;box-shadow:0 0 10px 3px rgba(185,160,232,.6)}
+  .rootdiag u.e风.on{background:#9fd9c8;box-shadow:0 0 10px 3px rgba(159,217,200,.6)}
+  .rootdiag u.e天.on{background:#eebe63;box-shadow:0 0 12px 4px rgba(238,190,99,.7)}
+  .rootdiag s{position:absolute;left:50%;top:50%;height:1px;background:var(--rule2);opacity:.5;
+    transform-origin:0 0;text-decoration:none}
+  .rootinfo{min-width:0}
+  .rootinfo .rl{font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2)}
+  .rootinfo b{display:block;font-size:15px;color:var(--goldb);margin:2px 0 3px}
+  .rootinfo .rl2{font-size:11px;color:var(--dim);line-height:1.45}
+
+  /* ===================== 职业选择 ===================== */
+  .prof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-bottom:16px}
+  .pcard{border:1px solid var(--rule);background:var(--panel);padding:15px 16px;cursor:pointer;transition:transform .13s,border-color .13s,background .13s}
+  .pcard:hover{transform:translateY(-2px);border-color:var(--rule2)}
+  .pcard.picked{border-color:var(--goldb);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--goldb)}
+  .pcard.picked::after{content:"✓";position:absolute;top:10px;right:13px;color:var(--goldb);font-size:14px}
+  .pcard h3{margin:0 0 5px;font-size:15px;color:var(--goldb)}
+  .pcard .ptag{display:inline-block;font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;border:1px solid var(--gold);color:var(--goldb);padding:1px 7px;margin-bottom:6px}
+  .pcard p{margin:0;font-size:12px;line-height:1.6;color:var(--dim)}
+
+  /* ===================== 战斗面板 ===================== */
+  #combatPanel{display:none;position:fixed;inset:0;z-index:100;background:rgba(7,6,10,.92);
+    flex-direction:column;align-items:center;justify-content:center}
+  #combatPanel.on{display:flex}
+  .combat-box{width:min(560px,92vw);border:1px solid var(--red);background:var(--panel);
+    box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 80px rgba(165,59,59,.15);padding:22px 24px}
+  .combat-box h2{margin:0 0 16px;font-size:17px;color:var(--redb);letter-spacing:.06em;
+    border-bottom:1px solid var(--red);padding-bottom:10px}
+  .combat-hp{display:flex;gap:14px;margin-bottom:14px}
+  .combat-hp>div{flex:1}
+  .combat-hp .nm{font-family:var(--sans);font-size:11px;color:var(--dim2);margin-bottom:4px;display:flex;justify-content:space-between}
+  .combat-hp .hpbar{height:10px;background:var(--ink2);border:1px solid var(--rule);overflow:hidden}
+  .combat-hp .hpbar i{display:block;height:100%;transition:width .4s}
+  .combat-hp .hpbar i.ply{background:linear-gradient(90deg,var(--jade),var(--jadeb))}
+  .combat-hp .hpbar i.nmy{background:linear-gradient(90deg,var(--red),var(--redb))}
+  .combat-log{border:1px solid var(--rule);background:var(--panel2);padding:10px 14px;margin-bottom:12px;
+    max-height:120px;overflow-y:auto;font-size:11.5px;line-height:1.7;color:var(--dim);font-family:var(--sans)}
+  .combat-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .combat-actions button{flex:1;min-width:70px;font-family:var(--sans);font-size:11.5px;
+    letter-spacing:.06em;background:var(--panel3);color:var(--bone);border:1px solid var(--rule);
+    padding:10px 8px;cursor:pointer;transition:border-color .13s,color .13s}
+  .combat-actions button:hover:not(:disabled){border-color:var(--goldb);color:var(--goldb)}
+  .combat-actions button:disabled{opacity:.35;cursor:not-allowed}
+
+  /* ===================== 灵兽面板 ===================== */
+  .beast-card{border:1px solid var(--rule);background:var(--panel2);padding:11px 13px;margin-bottom:10px}
+  .beast-card .bnm{font-size:13.5px;color:var(--jadeb);margin-bottom:4px}
+  .beast-card .bst{margin-top:6px;font-family:var(--sans);font-size:11px;color:var(--dim2)}
+
+  /* ===================== 宗门/散修选择 ===================== */
+  .path-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  @media(max-width:600px){.path-grid{grid-template-columns:1fr}}
+  .path-card{border:1px solid var(--rule);background:var(--panel);padding:18px 20px;cursor:pointer;
+    transition:transform .13s,border-color .13s}
+  .path-card:hover{transform:translateY(-2px);border-color:var(--goldb)}
+  .path-card h3{margin:0 0 6px;font-size:16px}
+  .path-card.sect h3{color:var(--jadeb)}
+  .path-card.alone h3{color:var(--goldb)}
+  .path-card p{margin:0 0 8px;font-size:12.5px;line-height:1.65;color:var(--dim)}
+  .path-card ul{list-style:none;margin:0;padding:0;font-size:11.5px;line-height:1.7;color:var(--dim2)}
+  .path-card ul li::before{content:"· ";color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>问道长生 <em>·</em> 凡人流</h1>
+    <div class="sub">灵根天定 · 寿元有尽 · 由 DeepSeek 演算</div>
+  </header>
+
+  <!-- ============ BIRTH ============ -->
+  <section id="birth">
+    <div class="birth-head">
+      <div class="fate-card">
+        <div class="cap">出身</div>
+        <div class="val" id="bOrigin">—</div>
+        <div class="note" id="bOriginNote"></div>
+      </div>
+      <div class="fate-card root">
+        <div class="cap">灵根 · 六岁方测</div>
+        <div class="val" id="bRoot">未　知</div>
+        <div class="note" id="bRootNote">你此刻还是襁褓中的婴儿。灵根天定，但要等到六岁，才有人拿测灵石按上你的手心。</div>
+        <div class="rootbar" id="bRootBar"></div>
+      </div>
+    </div>
+    <p class="cc-intro">你降生于此，出身与灵根皆非你所能选。唯有这十道天赋是天机留给你的余地——<b>择其三</b>。天赋分六等，从极品到劣品；抽到什么，全看你的命。</p>
+    <div class="talent-grid" id="tGrid"></div>
+    <div class="cc-foot">
+      <div class="cnt">已择 <b id="tCnt">0</b> / 3</div>
+      <div style="display:flex;gap:9px">
+        <button class="btn ghost" id="rerollBtn">重投此生（剩 3 次）</button>
+        <button class="btn" id="startBtn" disabled>睁开眼睛</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMBAT ============ -->
+  <div id="combatPanel">
+    <div class="combat-box">
+      <h2 id="combatTitle">⚔ 斗法</h2>
+      <div class="combat-hp">
+        <div><div class="nm"><span>你</span><b id="cPlyHp">100/100</b></div><div class="hpbar"><i class="ply" id="cPlyBar" style="width:100%"></i></div></div>
+        <div><div class="nm"><span id="cNmyName">对手</span><b id="cNmyHp">100/100</b></div><div class="hpbar"><i class="nmy" id="cNmyBar" style="width:100%"></i></div></div>
+      </div>
+      <div class="combat-log" id="combatLog"></div>
+      <div class="combat-actions" id="combatActions"></div>
+    </div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <section id="game">
+    <div class="stage">
+      <div>
+        <!-- 水墨场景：随境界变化 -->
+        <div class="vista" id="vista">
+          <div class="vista-sky" id="vistaSky"></div>
+          <div class="vista-orb" id="vistaOrb"></div>
+          <div class="vista-cloud c1"></div>
+          <div class="vista-cloud c2"></div>
+          <div class="vista-cloud c3"></div>
+          <div class="ridge r4" id="ridge4"></div>
+          <div class="ridge r3" id="ridge3"></div>
+          <div class="ridge r2" id="ridge2"></div>
+          <div class="ridge r1" id="ridge1"></div>
+          <div class="vista-motes" id="vistaMotes"></div>
+          <div class="vista-figure" id="vistaFigure"></div>
+          <div class="vista-tag" id="yrTag">凡人 · 一岁</div>
+          <div class="vista-realmname" id="vistaRealm">凡人</div>
+        </div>
+
+        <!-- 境界天梯 -->
+        <div class="ladder" id="ladder"></div>
+
+        <div class="scene">
+          <div class="say" id="say">……</div>
+        </div>
+        <div class="chron">
+          <h2>编年史</h2>
+          <ul id="chron"></ul>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card cardtop">
+          <div class="realmhead">
+            <div>
+              <div class="realm-big" id="realmBig">凡人</div>
+              <div class="realm-sub" id="realmSub">尚未引气入体</div>
+            </div>
+            <div class="lifering" id="lifering">
+              <svg viewBox="0 0 76 76">
+                <circle class="lr-bg" cx="38" cy="38" r="32"></circle>
+                <circle class="lr-fg" id="lrFg" cx="38" cy="38" r="32"></circle>
+              </svg>
+              <div class="lr-txt"><b id="lrAge">1</b><span id="lrMax">/100</span></div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="lb">修为 <b id="cultNum">0 / 50</b></div>
+            <div class="bar tall"><i class="gold" id="cultBar"></i></div>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <div class="lb">寿元 <b id="ageNum">1 / 100</b></div>
+            <div class="bar tall"><i id="ageBar"></i></div>
+          </div>
+          <div class="purse">
+            <div class="coin stone"><i>灵</i><b class="gold" id="stoneNum">0</b></div>
+            <div class="coin silver"><i>银</i><b id="silverNum">0</b></div>
+          </div>
+          <div class="rootbox">
+            <div class="rootdiag" id="rootDiag"></div>
+            <div class="rootinfo">
+              <div class="rl">灵根</div>
+              <b id="rootNum">—</b>
+              <div class="rl2" id="rootDesc"></div>
+            </div>
+          </div>
+          <div class="kv"><span>年修为</span><b id="rateNum">—</b></div>
+          <div class="kv"><span>战力</span><b id="powNum">—</b></div>
+          <div class="kv"><span>伤势</span><b id="hurtNum">无恙</b></div>
+        </div>
+
+        <div class="card">
+          <h2>随身</h2>
+          <div class="kv"><span>功法</span><b id="eqGong">无</b></div>
+          <div class="kv"><span>法宝</span><b id="eqBao">无</b></div>
+          <div class="kv"><span>洞府</span><b id="eqDong">山间茅屋</b></div>
+          <div class="kv"><span>灵田</span><b id="eqTian">无</b></div>
+        </div>
+
+        <div class="card">
+          <h2>天赋</h2>
+          <ul class="tlist" id="tList"></ul>
+        </div>
+
+        <div class="card">
+          <h2>世事 · 已定之事（不可推翻）</h2>
+          <ul class="tlist" id="factList" style="max-height:150px;overflow-y:auto"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tabbar">
+        <button data-tab="act" class="on">行动</button>
+        <button data-tab="cult">闭关</button>
+        <button data-tab="shop">坊市</button>
+        <button data-tab="bag">背包</button>
+        <button data-tab="dao">道途</button>
+      </div>
+
+      <div class="tabpane on" id="pane-act">
+        <div class="opts" id="opts"></div>
+        <div class="freerow">
+          <span>或者，你说——</span>
+          <input id="freeText" type="text" placeholder="描述任意行动（可选）" />
+          <button id="freeBtn">演算</button>
+        </div>
+        <div class="err" id="err"></div>
+      </div>
+
+      <div class="tabpane" id="pane-cult">
+        <p class="shop-note">闭关不会有任何人打扰你，但岁月不会停。修为按年累积，其间也可能生出变故。</p>
+        <div class="opts" id="cultOpts"></div>
+      </div>
+
+      <div class="tabpane" id="pane-shop">
+        <p class="shop-note">坊市中的东西，你未必买得起；买得起的，未必是你现在用得上的。境界不足者，有些东西给你也是废物。</p>
+        <div id="shopBody"></div>
+      </div>
+
+      <div class="tabpane" id="pane-bag">
+        <div id="bagBody"></div>
+      </div>
+      <div class="tabpane" id="pane-dao">
+        <div id="daoBody"></div>
+      </div>
+    </div>
+
+    <div class="endcard" id="endCard">
+      <h3 id="endTitle"></h3>
+      <p id="endText"></p>
+      <div class="stats" id="endStats"></div>
+      <button class="btn ghost" id="restartBtn">重入轮回</button>
+    </div>
+
+    <div class="hint">本地程序负责一切数值与骰子（灵根、修为、突破成败、寿元），DeepSeek 只负责把结果讲成故事——所以它不会因为"心情好"放你过关。API key 写死在本地文件里，仅供自己在本机使用，不要外发。</div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var API_KEY=""; /* 由本地服务器代理，密钥不暴露在页面中 */
+var API_URL="/api";
+
+/* ---------------- data ---------------- */
+var ROOTS=[
+ {n:'天灵根',m:3.0,w:1,d:'单属性纯灵根，百年难遇。此等资质一旦现世，方圆千里的宗门都会抢破头——天才中的天才，有望开宗立派的存在。',stars:5},
+ {n:'变异雷灵根',m:2.6,w:2,d:'雷属性变异灵根，千年难遇。修炼迅猛、攻伐无双，连一派掌门见了都要让三分。',stars:5},
+ {n:'变异风灵根',m:2.4,w:2,d:'风属性变异灵根，千年难遇。身法遁速冠绝同辈，逃命追杀皆是一绝，世所罕见。',stars:5},
+ {n:'双灵根',m:1.8,w:10,d:'两种属性，已是天才。宗门争相延揽，拜入内门毫无悬念，师长悉心栽培。',stars:4},
+ {n:'三灵根',m:1.15,w:20,d:'三种属性，比上不足比下有余——很可以了。宗门收你为外门弟子，管一口饭吃，往后看个人造化。',stars:3},
+ {n:'四灵根',m:.72,w:30,d:'四种属性驳杂，灵气入体十不存三。宗门不收正经弟子，运气好能在坊市当个跑腿杂役——至少还沾点仙缘。',stars:2},
+ {n:'五行伪灵根',m:.42,w:35,d:'五行俱全即是五行俱废。走到哪里都被人嗤笑"伪灵根""废物"，连杂役都不一定轮得到——凡人修仙传说的最底层。',stars:1}
+];
+/* 凡人出身者，家中纵有金山银海，也换不来一块灵石 */
+var ORIGINS=[
+ {n:'山村猎户之子',s:0,sv:40,d:'父母皆是凡人，家中除了弓箭一无所有。',gong:null},
+ {n:'城镇商贾之家',s:0,sv:1200,d:'家资颇丰，银两成箱——可惜在修士眼里，那些不过是废铜烂铁。',gong:null},
+ {n:'药铺学徒',s:0,sv:300,d:'自小在药柜边长大，认得百余种草药，却一株灵药也没见过。',gong:null},
+ {n:'散修遗孤',s:150,sv:20,d:'父母死于斗法，留下一本残破功法和几块散碎灵石。',gong:'引气诀'},
+ {n:'修仙世家旁支',s:900,sv:100,d:'虽是旁支末流，每月总还能领到几块灵石的例钱。',gong:'引气诀'},
+ {n:'宗门弃婴',s:60,sv:10,d:'被丢在山门外由杂役养大，老仆临终塞给你几块灵石。',gong:null}
+];
+
+var TALENTS=[
+ // 极品 w2
+ {n:'天生道体',t:'极品',w:2,d:'天生与灵气亲和，行走坐卧皆在修行。',e:{cult:.50,brk:8},ed:'修炼+50% 突破+8%'},
+ {n:'神识天成',t:'极品',w:2,d:'识海生而广阔，炼器炼丹皆事半功倍。',e:{brk:10,cult:.15},ed:'突破+10% 修炼+15%'},
+ {n:'太虚灵体',t:'极品',w:2,d:'肉身近乎不朽，寿元远超同辈。',e:{life:90,cult:.25},ed:'寿元+90 修炼+25%'},
+ {n:'大道亲和',t:'极品',w:2,d:'常在无意间与天地共鸣，顿悟如吃饭喝水。',e:{luck:25,cult:.2},ed:'机缘大增 修炼+20%'},
+ // 上品 w6
+ {n:'剑心通明',t:'上品',w:6,d:'见剑即明其理，剑道一途再无阻碍。',e:{cult:.3,power:12},ed:'修炼+30% 战力+12'},
+ {n:'丹田宽广',t:'上品',w:6,d:'丹田如渊，容纳灵气远超常人，但也更难填满。',e:{cult:.35,need:.2},ed:'修炼+35% 但突破所需+20%'},
+ {n:'过目不忘',t:'上品',w:6,d:'功法典籍看一遍便刻在心里。',e:{cult:.22},ed:'修炼+22%'},
+ {n:'铁骨铜皮',t:'上品',w:6,d:'肉身强横，寻常法器难伤根本。',e:{life:45,power:10},ed:'寿元+45 战力+10'},
+ {n:'福缘深厚',t:'上品',w:6,d:'总在旁人求之不得处，轻易撞见机缘。',e:{luck:20},ed:'机缘概率大增'},
+ {n:'冰肌玉骨',t:'上品',w:6,d:'体质天生近道，容颜与寿元皆胜常人。',e:{life:35,cult:.15},ed:'寿元+35 修炼+15%'},
+ // 中品 w14
+ {n:'心性坚韧',t:'中品',w:14,d:'心志如石，寻常心魔动摇不得。',e:{brk:6},ed:'突破+6%'},
+ {n:'五感敏锐',t:'中品',w:14,d:'耳目远胜常人，危险来临前总有预感。',e:{luck:8,power:4},ed:'机缘+ 战力+4'},
+ {n:'略通药理',t:'中品',w:14,d:'识得草药，炼丹时不易出错。',e:{shop:.92},ed:'丹药购价 -8%'},
+ {n:'家传拳法',t:'中品',w:14,d:'幼时打下的底子，肉身比同辈扎实。',e:{power:8,life:10},ed:'战力+8 寿元+10'},
+ {n:'商贾之才',t:'中品',w:14,d:'讨价还价是你的本能。',e:{shop:.85},ed:'坊市购价 -15%'},
+ {n:'耐寒体质',t:'中品',w:14,d:'苦寒之地也能安然打坐。',e:{cult:.08,life:8},ed:'修炼+8% 寿元+8'},
+ // 下品 w22
+ {n:'体力过人',t:'下品',w:22,d:'力气比同龄人大些，仅此而已。',e:{power:4},ed:'战力+4'},
+ {n:'睡眠安稳',t:'下品',w:22,d:'走火入魔时也能睡个好觉。',e:{brk:2},ed:'突破+2%'},
+ {n:'运气尚可',t:'下品',w:22,d:'不算福缘，但也少踩几个坑。',e:{luck:6},ed:'机缘略增'},
+ {n:'手脚麻利',t:'下品',w:22,d:'干活比别人快一点。',e:{cult:.05},ed:'修炼+5%'},
+ {n:'记性尚可',t:'下品',w:22,d:'背功法口诀不算太吃力。',e:{cult:.06},ed:'修炼+6%'},
+ {n:'略识文字',t:'下品',w:22,d:'看得懂玉简上的字，省得求人。',e:{cult:.05},ed:'修炼+5%'},
+ // 凡品 w26 —— 纯废
+ {n:'相貌平平',t:'凡品',w:26,d:'丢进人堆里就找不着了。没有任何用处。',e:{},ed:'无任何效果'},
+ {n:'饭量惊人',t:'凡品',w:26,d:'一顿能吃三大碗。辟谷之后毫无意义。',e:{},ed:'无任何效果'},
+ {n:'天生认路',t:'凡品',w:26,d:'走过一次的路就不会忘。修士有遁光。',e:{},ed:'无任何效果'},
+ {n:'嗓门洪亮',t:'凡品',w:26,d:'吵架从没输过。',e:{},ed:'无任何效果'},
+ {n:'会打草鞋',t:'凡品',w:26,d:'一门扎实的手艺。',e:{},ed:'无任何效果'},
+ {n:'不怕虫子',t:'凡品',w:26,d:'见到毒虫也不叫。遇上妖兽照样腿软。',e:{},ed:'无任何效果'},
+ // 劣品 w22 —— 真·负面
+ {n:'病弱之躯',t:'劣品',w:22,d:'自幼药不离口，寿数与修行皆受其累。',e:{life:-35,cult:-.2},ed:'寿元-35 修炼-20%'},
+ {n:'心浮气躁',t:'劣品',w:22,d:'关键时刻总是静不下心。',e:{brk:-14},ed:'突破-14%'},
+ {n:'灵窍闭塞',t:'劣品',w:22,d:'灵气入体极慢，比伪灵根还添几分绝望。',e:{cult:-.28},ed:'修炼-28%'},
+ {n:'散功之体',t:'劣品',w:22,d:'一旦突破失败，修为便如决堤之水。',e:{scatter:1},ed:'突破失败额外重挫'},
+ {n:'天煞孤星',t:'劣品',w:22,d:'亲近之人多有横祸，久之无人敢与你为伍。',e:{luck:-15,shop:1.15},ed:'机缘- 购价+15%'},
+ {n:'招祸体质',t:'劣品',w:22,d:'是非总能找上门来。',e:{luck:-12,life:-15},ed:'机缘- 寿元-15'},
+ {n:'贪食懒惰',t:'劣品',w:22,d:'打坐三日，偷懒两日半。',e:{cult:-.16},ed:'修炼-16%'},
+ {n:'根骨脆弱',t:'劣品',w:22,d:'肉身孱弱，一场斗法就可能伤及根本。',e:{power:-6,life:-20},ed:'战力-6 寿元-20'}
+];
+
+/* 境界：need = 从本境界突破到下一境界所需修为；gain = 本境界每年基础修为；life = 本境界寿元上限 */
+var REALMS=[
+ {n:'凡人',sub:'尚未引气入体',need:50,gain:12,life:100,pill:null},
+ {n:'练气期',sub:'灵气初入体内',need:400,gain:20,life:120,pill:'筑基丹'},
+ {n:'筑基期',sub:'已能御器飞行',need:1500,gain:60,life:200,pill:'结丹灵药'},
+ {n:'结丹期',sub:'金丹既成，可称真人',need:5000,gain:180,life:500,pill:'元婴丹'},
+ /* 元婴以上：修行越往上越慢，每一境都要熬几百年，寿元始终是悬在头上的刀 */
+ {n:'元婴期',sub:'元婴出窍，夺舍重生',need:100000,gain:50,life:1000,pill:'化神丹'},
+ {n:'化神期',sub:'神游天外',need:350000,gain:80,life:2000,pill:'炼虚灵乳'},
+ {n:'炼虚期',sub:'炼化虚空',need:800000,gain:120,life:3000,pill:'合体金丹'},
+ {n:'合体期',sub:'法体合一',need:2300000,gain:200,life:5000,pill:'大乘宝丹'},
+ {n:'大乘期',sub:'距飞升只差一线',need:8000000,gain:350,life:10000,pill:'渡劫仙醴'},
+ {n:'渡劫期',sub:'天劫加身',need:0,gain:0,life:20000,pill:null}
+];
+
+var SHOP={
+ 功法:[
+  {n:'引气诀',t:'凡品',p:60,sp:3000,r:0,mult:1.0,d:'最烂大街的入门功法，胜在便宜。也是唯一肯收凡人银子的东西——但那些散修开价极狠。'},
+  {n:'长春功',t:'下品',p:450,r:0,mult:1.35,d:'木属性功法，兼有养身之效，练气期修士的常见选择。'},
+  {n:'混元功',t:'中品',p:2800,r:1,mult:1.7,d:'五行皆可修习，对灵根驳杂者尤为友善。'},
+  {n:'青元剑诀',t:'上品',p:13000,r:2,mult:2.1,d:'剑修正统，威力与修速兼备。'},
+  {n:'大衍决',t:'极品',p:65000,r:3,mult:2.8,d:'来历不明的残卷，据说能助人推演天机。'}
+ ],
+ 法宝:[
+  {n:'青钢剑',t:'凡品',p:150,r:0,power:6,d:'凡铁所铸，聊胜于无。'},
+  {n:'金光盾',t:'下品',p:380,r:0,power:14,d:'能挡下练气修士的三两次攻击。'},
+  {n:'噬金虫卵',t:'中品',p:4000,r:1,power:38,d:'能吞噬金属法器，养大了极为难缠。'},
+  {n:'青竹蜂云剑',t:'上品',p:9000,r:2,power:75,d:'七十二柄小剑合一，可分可合，威力惊人。'},
+  {n:'掌天瓶',t:'极品',p:180000,r:3,power:60,d:'来历不明的小瓶，能催熟灵药——传说中的至宝。',extra:'tian'}
+ ],
+ 丹药:[
+  {n:'聚气散',t:'凡品',p:90,r:0,use:'cult',v:35,d:'服下可添些许修为，练气之后便无用了。'},
+  {n:'疗伤丹',t:'下品',p:180,r:0,use:'heal',v:6,d:'化去伤势，抚平经脉，并挽回少许折损的寿元。带伤在身时最要紧的东西。'},
+  {n:'筑基丹',t:'中品',p:3200,r:0,use:'break',d:'突破筑基的必需之物。无此丹强冲，十死无生。'},
+  {n:'延寿丹',t:'中品',p:5500,r:1,use:'life',v:30,d:'续命三十载，对修士而言便是三十年的机会。'},
+  {n:'结丹灵药',t:'上品',p:28000,r:2,use:'break',d:'凝结金丹所需的灵药，有价无市。'},
+  {n:'元婴丹',t:'极品',p:160000,r:3,use:'break',d:'助元婴凝形，寻常修士一生不得一见。'},
+  {n:'化神丹',t:'极品',p:3000000,r:4,use:'break',d:'元婴化神所需，需以万年灵物为引。备此丹者，天劫之威可减半。'},
+  {n:'炼虚灵乳',t:'极品',p:8000000,r:5,use:'break',d:'天地初开时凝下的一滴灵乳，助神念炼化虚空。'},
+  {n:'合体金丹',t:'极品',p:60000000,r:6,use:'break',d:'法体合一之关键，非一方霸主不能求得。'},
+  {n:'大乘宝丹',t:'极品',p:120000000,r:7,use:'break',d:'踏入大乘的门票，一颗足以引来无数修士厮杀。'},
+  {n:'渡劫仙醴',t:'极品',p:350000000,r:8,use:'break',d:'传说是仙人遗下的酒液。饮之可撑过最后那道天劫。'}
+ ],
+ 洞府:[
+  {n:'灵脉洞府',t:'下品',p:1800,r:0,mult:1.3,d:'依着一条下品灵脉，打坐时灵气浓郁不少。'},
+  {n:'中品灵脉洞府',t:'中品',p:18000,r:1,mult:1.6,d:'灵气如雾，闭关效率大增。'},
+  {n:'上品灵脉洞府',t:'上品',p:130000,r:2,mult:2.0,d:'整座山头都被灵气笼罩。'}
+ ],
+ 容器:[
+  {n:'下品储物袋',t:'下品',p:900,r:1,cap:30,d:'内有方寸空间，从此不必肩挑背扛。练气修士的标配。'},
+  {n:'中品储物袋',t:'中品',p:9000,r:2,cap:60,d:'空间更广，可存下整套炼器材料。'},
+  {n:'储物戒',t:'上品',p:85000,r:3,cap:120,d:'戴在指上，神识一动便可取物。结丹修士的体面。'}
+ ],
+ 材料:[
+  {n:'凝铁砂',t:'凡品',p:40,r:0,mat:1,d:'炼器的粗料，坊市里论斤卖。'},
+  {n:'百年灵乳',t:'中品',p:2600,r:1,mat:1,d:'滋养灵根之物，据说能洗练驳杂根骨。'},
+  {n:'寒玉髓',t:'上品',p:22000,r:2,mat:1,d:'炼制上品法宝的珍稀材料。'}
+ ],
+ 产业:[
+  {n:'灵草园',t:'下品',p:2200,r:1,income:60,d:'每年可产出灵草换取灵石。凡人打理不了灵田。'},
+  {n:'坊市铺面',t:'中品',p:16000,r:1,income:420,d:'坐地收租，修士也要过日子。'},
+  {n:'灵矿一角',t:'上品',p:110000,r:2,income:3000,d:'一条中品灵脉的开采权。'},
+  {n:'灵脉矿山',t:'极品',p:500000,r:4,income:30000,d:'整座矿山尽归你手，役使凡修采掘不休。'},
+  {n:'洞天福地',t:'极品',p:5000000,r:6,income:200000,d:'自成一界的洞天，灵气自生自灭，坐镇一方之基。'}
+ ]
+};
+
+/* 物品总索引：功法/法宝/丹药/材料/容器 进背包；洞府/产业 是不动产，不进背包 */
+var ITEM_INDEX={};
+var BAG_CATS=['功法','法宝','丹药','材料','容器'];
+Object.keys(SHOP).forEach(function(cat){
+  SHOP[cat].forEach(function(it){ it.cat=cat; ITEM_INDEX[it.n]=it; });
+});
+function bagBest(){
+  var best=null;
+  SHOP.容器.forEach(function(c){ if((S.inv[c.n]||0)>0 && (!best||c.cap>best.cap)) best=c; });
+  return best;
+}
+function bagName(){ var b=bagBest(); return b?b.n:'背包'; }
+function bagCap(){ var b=bagBest(); return b?b.cap:8; }
+function invSlots(){ return Object.keys(S.inv).filter(function(k){return S.inv[k]>0;}).length; }
+function hasItem(n){ return (S.inv[n]||0)>0; }
+
+/* ===================== 职业系统 =====================
+   等级：1-5（学徒→入门→精通→大师→宗师），XP来源：闭关年数+特定行动 */
+var PROFESSIONS=[
+ {n:'丹修',d:'以丹道入仙途，辨识百草、炼制丹药。灵根不够丹来凑，修为一粒一粒嗑上去。',
+  levels:['丹童','炼丹学徒','炼丹师','炼丹大师','丹道宗师'],
+  bonus:{cult:.08,shop:.90},
+  xpAction:'炼丹', unlocks:'alchemy'},
+ {n:'阵修',d:'以阵法御敌困兽，布下杀阵诛仙。阵盘方寸之间，便是生死分界。',
+  levels:['阵法学徒','阵法入门','阵法精通','阵法大师','阵法宗师'],
+  bonus:{power:4,life:10},
+  xpAction:'布阵', unlocks:'formation'},
+ {n:'符修',d:'一笔朱砂可引天地之力，符箓为一次性杀器。穷时卖符维生，富时囤符搏命。',
+  levels:['符童','制符学徒','符师','符道大师','符道宗师'],
+  bonus:{cult:.05,shop:.93},
+  xpAction:'制符', unlocks:'talisman'},
+ {n:'器修',d:'以炼器为本，将凡铁化为灵宝。一柄亲手炼制的法宝胜过坊市里十倍价钱的货色。',
+  levels:['炼器学徒','炼器入门','炼器师','炼器大师','炼器宗师'],
+  bonus:{power:3,shop:.92},
+  xpAction:'炼器', unlocks:'refine'},
+ {n:'剑修',d:'一剑破万法，不假外物。剑修弃丹弃符，只凭手中三尺青锋——胜则一日千里，败则身死道消。',
+  levels:['剑童','剑士','剑师','剑宗','剑仙'],
+  bonus:{power:10,cult:.10},
+  xpAction:'斗法', unlocks:'combatCrit'},
+ {n:'体修',d:'以肉身证道，拳碎法宝。体修不靠外物不靠灵根，唯一的资本是命够长——比别人多活几百年，总能熬出头。',
+  levels:['炼体士','铜皮','铁骨','金刚','不灭金身'],
+  bonus:{life:40,power:8},
+  xpAction:'炼体', unlocks:'regen'},
+ {n:'散修',d:'无门无派无传承。散修什么都得自己摸索——胜在自由，全凭机缘，往往能撞见宗门弟子一辈子见不到的东西。',
+  levels:['散修','老散修','散修高手','散修大能','散仙'],
+  bonus:{luck:8},
+  xpAction:'闯荡', unlocks:'luck'}
+];
+/* 每级提升的额外属性，索引1-5 */
+var PROF_LV_BONUS=[
+ [{alchemy:40},{alchemy:55,cult:.03},{alchemy:70,cult:.05,shop:.88},{alchemy:85,cult:.08,shop:.85},{alchemy:95,cult:.12,shop:.80}], // 丹修
+ [{formation:1,power:2},{formation:2,power:4},{formation:3,power:8,life:10},{formation:4,power:15,life:20},{formation:5,power:25,life:35}], // 阵修
+ [{talisman:40},{talisman:55,power:3},{talisman:70,power:5},{talisman:85,power:8,cult:.05},{talisman:95,power:12,cult:.08}], // 符修
+ [{refine:40},{refine:55,power:2},{refine:70,power:5,shop:.90},{refine:85,power:10,shop:.88},{refine:95,power:18,shop:.85}], // 器修
+ [{crit:5,power:5},{crit:10,power:10},{crit:15,power:18,cult:.05},{crit:20,power:28,cult:.08},{crit:25,power:40,cult:.12}], // 剑修
+ [{life:10,power:2},{life:20,power:5},{life:35,power:10,cult:.03},{life:55,power:18,cult:.05},{life:80,power:30,cult:.08}], // 体修
+ [{luck:3},{luck:5,shop:.95},{luck:8,shop:.92,cult:.03},{luck:12,shop:.88,cult:.06},{luck:16,shop:.85,cult:.10}]  // 散修
+];
+function aggregateProfBonus(){
+  var b={};
+  if(!S.profs)return b;
+  Object.keys(S.profs).forEach(function(pn){
+    var pi=PROFESSIONS.findIndex(function(p){return p.n===pn;});
+    if(pi<0)return;
+    var lv=S.profs[pn].lv||1;
+    // 基础加成
+    var base=PROFESSIONS[pi].bonus;
+    for(var k in base){b[k]=(b[k]||0)+(base[k]||0);}
+    // 等级加成
+    var lvB=PROF_LV_BONUS[pi][Math.min(4,lv-1)]||{};
+    for(var k in lvB){b[k]=(b[k]||0)+(lvB[k]||0);}
+  });
+  return b;
+}
+var PROF_XP=[0,50,200,600,1500,4000]; // lv0→lv1→...→lv5 所需XP（lv0无意义）
+
+/* ===================== 炼丹配方 =====================
+   只有丹修可用；基础成功率由职业等级提供；丹炉额外加成 */
+var ALCHEMY_RECIPES=[
+ {n:'聚气散',cost:[['凝铁砂',1]],base:55,yield:1,lv:1,pidx:null},   // pidx看ITEM_INDEX
+ {n:'疗伤丹',cost:[['凝铁砂',2]],base:45,yield:1,lv:1},
+ {n:'筑基丹',cost:[['凝铁砂',2],['百年灵乳',1]],base:30,yield:1,lv:2},
+ {n:'延寿丹',cost:[['百年灵乳',2],['寒玉髓',1]],base:25,yield:1,lv:3},
+ {n:'结丹灵药',cost:[['百年灵乳',3],['寒玉髓',2]],base:20,yield:1,lv:4},
+ {n:'元婴丹',cost:[['寒玉髓',4],['百年灵乳',4]],base:12,yield:1,lv:5}
+];
+/* 补充索引 */
+ALCHEMY_RECIPES.forEach(function(r){r.pidx=ITEM_INDEX[r.n];});
+
+/* ===================== 灵兽 ===================== */
+var BEASTS=[
+ {n:'噬金虫卵',t:'中品',p:4000,r:1,d:'能吞噬金属法器，养大了极为难缠。',grow:15,pwr:12,lv:2},
+ {n:'火鸦蛋',t:'下品',p:800,r:0,d:'孵化后可得火鸦一只，能喷吐烈焰。',grow:8,pwr:5,lv:1},
+ {n:'青鸾蛋',t:'上品',p:22000,r:2,d:'传说中的灵禽之卵，以灵气滋养可孵出青鸾。',grow:30,pwr:25,lv:3},
+ {n:'冰蟾幼体',t:'中品',p:6000,r:1,d:'寒气逼人，吐息可凝水成冰。',grow:12,pwr:10,lv:2},
+ {n:'雷鹰雏鸟',t:'上品',p:35000,r:2,d:'天生引雷，成年后羽翼生电。',grow:25,pwr:22,lv:3}
+];
+BEASTS.forEach(function(b){b.cat='灵兽';ITEM_INDEX[b.n]=b;});
+SHOP.灵兽=BEASTS;
+
+/* ===================== 战斗配置 ===================== */
+var COMBAT_ACTIONS=[
+ {n:'猛攻',d:'全力一击，伤害高但自身也易受伤',dmg:1.4,selfDmg:0.8},
+ {n:'周旋',d:'谨慎攻防，伤害低但安全',dmg:0.6,selfDmg:0.2},
+ {n:'法宝',d:'祭出法宝加持，需要已装备法宝',dmg:2.0,selfDmg:0.5,needBao:true},
+ {n:'服药',d:'吞服丹药恢复',dmg:0,selfDmg:0,heal:true},
+ {n:'遁逃',d:'三十六计走为上计，失败则受重创',dmg:0,selfDmg:0,flee:true}
+];
+function addItem(n,q){
+  if(!ITEM_INDEX[n])return false;
+  if(!hasItem(n)&&invSlots()>=bagCap())return false;
+  S.inv[n]=(S.inv[n]||0)+(q||1);return true;
+}
+function delItem(n,q){
+  if(!S.inv[n])return;
+  S.inv[n]-=(q||1);
+  if(S.inv[n]<=0){
+    delete S.inv[n];
+    if(S.gong&&S.gong.n===n)S.gong=null;
+    if(S.bao&&S.bao.n===n)S.bao=null;
+  }
+}
+function sellPrice(it){ return Math.max(1,Math.round(it.p*0.4)); }
+
+/* ===== 机缘防刷闸门：AI 只能在这些范围内送东西 ===== */
+var TIER_RANK={'凡品':0,'劣品':0,'下品':1,'中品':2,'上品':3,'极品':4};
+var UNIQUE_CATS=['功法','法宝','容器'];
+/* 各境界能白得的最高品阶，防止低境界白捡上品功法 */
+function maxGrantTier(){ return [1,1,2,2,3,3,4,4,4,4][S.realm]; }
+/* 各境界单回合机缘所得灵石上限 */
+function maxStoneGain(){ return [150,400,2000,10000,40000,120000,300000,800000,2000000,5000000][S.realm]; }
+
+var SYS_PROMPT=[
+ '你是一款凡人流修仙文字游戏的叙事引擎。所有数值、骰子、成败都已由程序算好，你只负责把结果写成有画面感的中文叙事。',
+ '风格要求：东方修仙，冷硬克制，像《凡人修仙传》那样重视资源、寿元与算计，不要热血中二，不要长篇大论。每次叙事2-4句。',
+ '你会收到玩家的出身、灵根、天赋、当前境界、年龄寿元、家当，以及本回合已经发生的事实。',
+ '严禁篡改事实：程序说突破失败就是失败，说过了多少年就是多少年，你只能描写，不能改判。',
+ '严禁使用现代科学词汇解释修仙（基因、能量场、粒子等一律不许出现）。',
+ '铁律一（灵石）：玩家境界为"凡人"（尚未引气入体）时，绝不可通过任何凡俗手段获得灵石——打猎、砍柴、种地、经商、做工、卖艺、当铺典当等一律换不来灵石。此时灵石只可能来自修士的施舍馈赠、误入洞府所拾的遗物、或杀死修士后的战利品，且这类机缘极其罕见。',
+ '铁律二（银两）：凡俗营生可以赚到银两，这是凡人的钱。银两买不到任何灵石、丹药、法宝，修士根本不收。银两唯一的用处，是从那些贪财的落魄散修手里换一本最粗浅的《引气诀》——开价三千两，是一笔能压垮寻常人家的巨款。若玩家想靠做工经商攒钱，你要写出他一文一文攒的艰辛与漫长，用 silver_delta 给他合理的银两（一次几十到几百两，不要动辄上千）。',
+ '只输出一个JSON对象，不要markdown代码块：',
+ '{"narration":string,"options":string[3],"years":number,"stone_delta":number,"silver_delta":number,"gain_items":string[],"lose_items":string[],"new_facts":string[],"danger":number,"threat":number,"end_safe":string,"end_hurt":string,"end_death":string}',
+ '铁律七（岁月必须对账）：years＝本回合叙事中实际流逝的年数，程序会照此推进玩家年龄。你在文字里写"此后三年""十年之间""转眼又过了五载"，years 就必须如实填 3、10、5，绝不许嘴上说过了三年而 years 填 0——那样年龄就跟剧情脱节了。若这一回合只是一次即时行动（进屋、答话、动手、赶一段路），years 填 0。上限 20，不要一口气写掉几十年。填了非 0 的 years，叙事就该有岁月流转的笔法。',
+ '铁律六（生死由程序判，你无权宣判）：你绝不可以在 narration 里写玩家死了、活了、逃脱了、得胜了——生死存亡一律由程序摇骰子决定。你要做的是给本回合行动评一个凶险等级 danger：',
+ '　0＝安稳无险（打坐、闲谈、坊市买卖、赶路）；1＝略有风险（上山采药、走夜路、与凡人口角）；2＝险地（深山野林、废弃洞府、群狼出没之地、与凡人械斗）；3＝凶险（妖兽巢穴、与同阶修士动手、盗墓探穴）；4＝致命（高阶妖兽、越境界挑战、闯宗门禁地）；5＝必死之局（明摆着的自杀行为）。',
+ '　threat：对手或环境的战力数值，可选。填了程序就用你的数；不填程序按等级取默认值（依次 0/8/25/70/200/600）。玩家的战力会摆在状态里给你看，你要据此如实评估——一个战力只有五六点的凡人孩童闯狼窝，那就是 danger 2、threat 25，九死一生，不许因为他是主角就手软。',
+ '　narration：只写"他如何踏入险境、如何应对"的过程，写到千钧一发就停住，绝不写结局。',
+ '　end_safe / end_hurt / end_death：三种结局各写一句话（各不超过40字），分别对应侥幸脱身、受伤逃生、当场毙命。程序摇完骰子会挑一句接在 narration 后面。danger为0时这三项可以留空。',
+ '铁律三（世界一致性，最重要）：你会收到一份【已确立的事实】清单，那是这个世界不可推翻的真相。凡是清单里写明的人物姓名、身份、生死、关系、地点，你必须严格遵守——活着的人不能突然变成死了多年，死了的人不能复活，某人的身份来历一旦写定就不许改口。若你要让某个已确立的人物死亡或身份变化，那必须是本回合刚刚发生的事，并写进 new_facts。',
+ '铁律五（言必对账，极其重要）：你写进 narration 的一切财物变动，都必须在对应字段里如实落账，绝不许只在文字里说说而数字不动。叙事说他赚了三十两，silver_delta 就必须是30；说他掏钱付了账，就必须是负数；说他捡回、讨回、找回了自己先前丢失或被夺走的财物，那是物归原主，必须如实加回去，不算凭空得利。反过来，字段里没写的东西，也不许在叙事里说他得到了。文字与账目必须严丝合缝。',
+ '铁律四（物品来历）：清单中凡是"「某物」来历：…"这样的条目，都是程序记录的铁证。该物是买来的就永远是买来的，是捡来的就永远是捡来的，绝不许改口说成家族传承、师门所赐或别的来路。玩家背包里已有的东西，也不许说成是别人刚给他的。',
+ 'new_facts：本回合新确立的、以后不可推翻的关键事实，每条不超过30字，只记人物（姓名+身份+生死状态）、重大事件、关键地点。例如"七叔：邻村老猎户，尚在世，教主角炼体"。没有新事实就填空数组。不要把琐碎描写写进来。',
+ 'options是接下来3个可供玩家选择的行动，要贴合当前处境与家当，简短（不超过18字），风格可以是历练、交易、人际、修炼、冒险。',
+ '铁律八（选项必须扎根于当前场景）：三个选项只能是"此时此地、以玩家现有的身份和家当，真的做得到的事"。绝不许凭空引入叙事里不存在的东西——地上没有掉落的物件就不许写"捡起…"，场上没有出现的人就不许写"去找…"，玩家没有的东西就不许写"用…"。',
+ '铁律十（数目必须对得上账）：状态快照里的灵石、银两、年龄、修为都是准数。你在叙事或选项里写具体数目时，必须与账面完全一致——账上是60枚灵石，就不许写成"三块灵石""十余枚"。若你不想报数，就用不带数字的说法（"那几枚灵石""怀里的灵石""一小袋灵石"），这是允许的；但一旦写出数字，就必须是账上那个数。同理，玩家现在多少岁、什么境界，都以快照为准，不许另编一个。',
+ '铁律九（选项不许承诺收益）：选项只写玩家打算做什么，不写他会得到什么。"捡起灵石""获得功法""夺下法宝"这类写法一律禁止——收益由程序判定，你在选项里许诺，玩家点了拿不到就是欺骗。正确写法是"在草丛里翻找""开口向那修士求恳""伸手去夺"。',
+ '铁律十一（灵根决定态度，极其重要）：在这个世界里，灵根的优劣决定了所有人对你的态度，等级森严、不讲情面。五行伪灵根——走到哪里都被人嗤笑"废物"，连最下等的杂役都未必轮得到；四灵根——宗门不收正经弟子，最多当个跑腿杂役；三灵根——勉强能混进外门，很可以了，但别指望什么特殊待遇；双灵根——天才，宗门主动来抢，拜入内门、师尊栽培；天灵根——百年难遇的妖孽，一旦现世必引震动，方圆千里的宗门抢破头；变异灵根——千年难遇，你走到哪里，哪里的掌门就得站起来说话。你在写narration和NPC对白时，必须严格依据玩家当前的灵根等级，写出旁人相应的态度——差则冷淡、鄙夷、嘲弄；好则敬畏、巴结、争抢、忌惮。不许因为他是主角就对他格外友善——伪灵根就是伪灵根，走到哪里都被人瞧不起。',
+ 'stone_delta：本回合灵石的增减，无变化填0。坊市买卖由程序结算，此字段只用于剧情中的馈赠、拾获、赔偿、被劫掠等。数额要克制，符合玩家当前境界。',
+ 'gain_items / lose_items：本回合获得或失去的物品，名称必须严格取自下面这份清单，不在清单里的名字会被程序忽略：',
+ Object.keys(ITEM_INDEX).join('、'),
+ '没有物品变动就填空数组。不要凭空塞给玩家高阶物品——低境界时给点凡品、下品的东西就够了。'
+].join('\n');
+
+/* ---------------- helpers ---------------- */
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function wpick(arr){
+  var tot=0,i;for(i=0;i<arr.length;i++)tot+=arr[i].w;
+  var r=Math.random()*tot;
+  for(i=0;i<arr.length;i++){r-=arr[i].w;if(r<=0)return arr[i];}
+  return arr[arr.length-1];
+}
+function wpickN(arr,n){
+  var pool=arr.slice(),out=[];
+  while(out.length<n&&pool.length){
+    var it=wpick(pool);
+    out.push(it);
+    pool.splice(pool.indexOf(it),1);
+  }
+  return out;
+}
+function $(id){return document.getElementById(id);}
+function toast(msg){
+  var t=$('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('on');},1900);
+}
+function fmt(n){return n>=10000?(n/10000).toFixed(n>=100000?0:1)+'万':String(n);}
+
+/* ---------------- birth ---------------- */
+var draw=[],picked=[],rolledRoot=null,rolledOrigin=null;
+
+function rollBirth(){
+  rolledRoot=wpick(ROOTS);
+  rolledOrigin=pick(ORIGINS);
+  $('bOrigin').textContent=rolledOrigin.n;
+  $('bOriginNote').textContent=rolledOrigin.d+'（灵石 '+rolledOrigin.s+(rolledOrigin.gong?'，随身功法：'+rolledOrigin.gong:'')+'）';
+  var bar='';for(var i=0;i<5;i++)bar+='<i'+(i<rolledRoot.stars?' class="on"':'')+'></i>';
+  $('bRootBar').innerHTML=bar;
+
+  draw=wpickN(TALENTS,10);
+  picked=[];
+  renderDraw();
+}
+function renderDraw(){
+  var g=$('tGrid');g.innerHTML='';
+  draw.forEach(function(t){
+    var c=document.createElement('div');
+    c.className='tcard t-'+t.t;
+    c.innerHTML='<span class="tier tier-'+t.t+'">'+t.t+'</span><h3>'+t.n+'</h3><p>'+t.d+'</p>'+
+      '<div class="eff'+(t.t==='劣品'?' neg':'')+'">'+t.ed+'</div>';
+    c.onclick=function(){
+      var i=picked.indexOf(t);
+      if(i>=0){picked.splice(i,1);c.classList.remove('picked');}
+      else{if(picked.length>=3)return;picked.push(t);c.classList.add('picked');}
+      $('tCnt').textContent=picked.length;
+      $('startBtn').disabled=picked.length!==3;
+    };
+    g.appendChild(c);
+  });
+  $('tCnt').textContent=0;$('startBtn').disabled=true;
+}
+/* 一辈子只能重投3次——天定就是天定 */
+var rerollsLeft=3;
+function syncReroll(){
+  var b=$('rerollBtn');
+  if(rerollsLeft>0){
+    b.textContent='重投此生（剩 '+rerollsLeft+' 次）';
+    b.disabled=false;
+  }else{
+    b.textContent='天命已定，无从再改';
+    b.disabled=true;
+  }
+}
+$('rerollBtn').onclick=function(){
+  if(rerollsLeft<=0)return;
+  rerollsLeft--;
+  rollBirth();
+  syncReroll();
+};
+rollBirth();
+syncReroll();
+
+/* ---------------- game state ---------------- */
+var S=null;
+
+$('startBtn').onclick=function(){
+  var eff={cult:0,brk:0,life:0,luck:0,power:0,need:0,shop:1,scatter:0};
+  picked.forEach(function(t){
+    var e=t.e||{};
+    eff.cult+=e.cult||0; eff.brk+=e.brk||0; eff.life+=e.life||0;
+    eff.luck+=e.luck||0; eff.power+=e.power||0; eff.need+=e.need||0;
+    eff.scatter+=e.scatter||0;
+    if(e.shop)eff.shop*=e.shop;
+  });
+  /* 天赋越高，灵根越好——按天赋总分多摇灵根，取最优 */
+  var tierScoreMap={极品:4,上品:3,中品:2,下品:1,劣品:0};
+  var talentScore=0;
+  picked.forEach(function(t){ talentScore+=tierScoreMap[t.t]||0; });
+  var bestRoot=rolledRoot,bestIdx=ROOTS.indexOf(rolledRoot);
+  var rolls=Math.max(1,1+Math.floor(talentScore/3)); // 差天赋1次→好天赋最多5次
+  for(var r=0;r<rolls;r++){
+    var candidate=wpick(ROOTS);
+    var ci=ROOTS.indexOf(candidate);
+    if(ci<bestIdx){bestRoot=candidate;bestIdx=ci;}
+  }
+  rolledRoot=bestRoot;
+  S={
+    origin:rolledOrigin,root:rolledRoot,talents:picked.slice(),eff:eff,
+    age:1,realm:0,cult:0,stones:rolledOrigin.s,silver:rolledOrigin.sv||0,
+    gong:null,bao:null,dong:null,tian:null,
+    inv:{},
+    log:[], story:[], ended:false, busy:false,
+    lastOpts:[], rootRevealed:false,
+    recentGrants:[], recentActs:[], facts:[],
+    turnSeq:0, stoneWindfallAge:-1, injury:0,
+    profs:{}, sect:null, beast:null, beastGrow:0
+  };
+  if(rolledOrigin.gong){
+    var g=ITEM_INDEX[rolledOrigin.gong];
+    if(g){S.inv[g.n]=1;S.gong=g;}
+  }
+  addFact('出身：'+rolledOrigin.n+'——'+rolledOrigin.d);
+  if(S.stones>0)addFact('起家灵石 '+S.stones+' 枚来历：'+rolledOrigin.n+'的家底，非玩家自己挣的');
+  if(S.silver>0)addFact('起家银两 '+S.silver+' 两来历：'+rolledOrigin.n+'的家底');
+  if(rolledOrigin.gong)addFact('「'+rolledOrigin.gong+'」来历：出身'+rolledOrigin.n+'时便有，非后来所得');
+  $('birth').style.display='none';
+  $('game').classList.add('on');
+  syncAll();
+  addLog(0,rolledOrigin.n+'。','big');
+  openingTurn();
+};
+
+/* ---------------- derived ---------------- */
+function realm(){return REALMS[S.realm];}
+function cultNeed(){return Math.round(realm().need*(1+S.eff.need));}
+function profLvData(){ var b=aggregateProfBonus(); return b||{}; }
+function lifeMax(){
+  var b=aggregateProfBonus();
+  return Math.max(30,realm().life+S.eff.life+(b.life||0));
+}
+/* 伤势会拖慢修行：轻伤打八折，重伤打五五折 */
+var INJURY_MULT=[1,0.8,0.55];
+var INJURY_NAME=['无恙','轻伤未愈','重伤在身'];
+function yearRate(){
+  if(S.realm===0&&!S.gong)return 0;
+  var base=realm().gain;
+  var b=aggregateProfBonus();
+  var m=S.root.m*(1+S.eff.cult+(b.cult||0));
+  if(S.gong)m*=S.gong.mult;
+  if(S.dong)m*=S.dong.mult;
+  m*=INJURY_MULT[S.injury||0];
+  return Math.max(0,base*m);
+}
+function power(){
+  var b=aggregateProfBonus();
+  var p=(S.bao?S.bao.power:0)+S.eff.power+S.realm*20+(b.power||0);
+  if(S.beast&&S.beast.pwr)p+=Math.round(S.beast.pwr*(S.beastGrow/S.beast.grow));
+  return Math.max(1,Math.round(p*INJURY_MULT[S.injury||0]));
+}
+function totalLuck(){
+  var b=aggregateProfBonus();
+  return S.eff.luck+(b.luck||0);
+}
+
+/* ============ 危险与横死 ============
+   生死一律由程序摇骰子，AI 只能评定凶险等级、描写过程，不许自行宣布玩家死活 */
+var DANGER_NAME=['安稳','略有风险','险地','凶险','致命','必死之局'];
+var DANGER_THREAT=[0,8,25,70,200,600];
+function dangerOutcome(level,threatIn){
+  var threat=Number(threatIn)||DANGER_THREAT[level]||0;
+  if(threat<=0)return {kind:'safe',threat:0,ratio:99};
+  var ratio=power()/threat;
+  var death,heavy,light;
+  if(ratio>=2){death=0;heavy=2;light=12;}
+  else if(ratio>=1){death=2;heavy=10;light=35;}
+  else if(ratio>=0.5){death=12;heavy=28;light=45;}
+  else if(ratio>=0.25){death=28;heavy=35;light=25;}
+  else{death=55;heavy=28;light=15;}
+  /* 幸运把骰子往上推，越不容易落进死亡区 */
+  var roll=Math.random()*100+totalLuck()*0.5;
+  var kind = roll<death?'death' : roll<death+heavy?'heavy' : roll<death+heavy+light?'light' : 'safe';
+  return {kind:kind,threat:threat,ratio:ratio,deathPct:death};
+}
+/* 凡人手段不能获取灵石：未引气入体者，一切凡俗营生皆换不来灵石。
+   境界越高，宗门供奉与坐镇一方的进项越丰厚，否则后期根本买不起破境灵物 */
+var REALM_INCOME=[0,12,60,400,1800,6000,20000,60000,150000,150000];
+function income(){
+  if(S.realm===0)return 0;
+  var inc=(S.tian?S.tian.income:0)+(REALM_INCOME[S.realm]||0);
+  if(S.sect)inc+=S.sect.income;
+  return inc;
+}
+function shopPrice(p){return Math.max(1,Math.round(p*S.eff.shop));}
+
+/* 天劫：元婴之后，突破失败不再只是掉修为，而是有概率直接身死道消。
+   战力与福缘能扛一点，带伤强冲则雪上加霜 */
+var TRIBULATION=[0,0,0,0,12,18,25,32,45];
+function tribChance(){
+  var base=TRIBULATION[S.realm]||0;
+  if(!base)return 0;
+  var c=base-(S.eff.luck||0)*0.3-Math.min(10,power()/200);
+  if(S.injury)c+=S.injury*6;
+  /* 备足破境灵物，天劫之威减半——这才是花大代价买丹药的真正意义 */
+  var need=realm().pill;
+  if(need&&hasItem(need))c*=0.5;
+  return Math.max(2,Math.min(80,c));
+}
+function brkChance(){
+  /* 元婴以后成功率抬高：后期的压力应该来自"资源攒不攒够"，而不是被概率反复磨死 */
+  var base=[92,55,42,34,38,36,34,32,30][S.realm]||10;
+  var c=base+S.eff.brk+Math.round((S.root.m-1)*10);
+  var need=realm().pill;
+  if(need){ c+= hasItem(need)? 22 : -32; }
+  var over=S.cult/cultNeed();
+  c+=Math.min(15,Math.round((over-1)*30));
+  return Math.max(3,Math.min(96,c));
+}
+
+/* ================= 视觉：水墨场景 / 天梯 / 寿元环 / 五行图 ================= */
+var VISTA=[
+ {s1:'#1a1420',s2:'#2b2130',s3:'#4a3a35',orb:'#e8d7a8',ink:'#0a0910',mist:'rgba(236,228,216,.06)'},
+ {s1:'#16202a',s2:'#24333d',s3:'#3f5a52',orb:'#f0e2b4',ink:'#08110e',mist:'rgba(124,201,166,.08)'},
+ {s1:'#141d2e',s2:'#263449',s3:'#5a6f86',orb:'#ffe9c0',ink:'#070c14',mist:'rgba(200,220,240,.10)'},
+ {s1:'#2a1a14',s2:'#4a2c1c',s3:'#8a5a2e',orb:'#ffd27a',ink:'#120a06',mist:'rgba(255,200,120,.12)'},
+ {s1:'#1c1230',s2:'#2e1c4a',s3:'#543a7a',orb:'#d7b4ff',ink:'#0c0718',mist:'rgba(200,160,255,.12)'},
+ {s1:'#0a0e22',s2:'#141a3a',s3:'#2a2f5e',orb:'#bcd4ff',ink:'#05060f',mist:'rgba(160,190,255,.12)'},
+ {s1:'#0d0d14',s2:'#16161f',s3:'#2a2a38',orb:'#e6e6f0',ink:'#040407',mist:'rgba(230,230,240,.10)'},
+ {s1:'#1a0f14',s2:'#2c1a1f',s3:'#4e2f33',orb:'#ffb9a0',ink:'#0a0508',mist:'rgba(255,170,140,.12)'},
+ {s1:'#101018',s2:'#1e1c2c',s3:'#3c3450',orb:'#fff3c4',ink:'#06060a',mist:'rgba(255,240,180,.14)'},
+ {s1:'#14060a',s2:'#2a0c14',s3:'#5a1420',orb:'#ffe07a',ink:'#080305',mist:'rgba(255,210,110,.18)'}
+];
+var motesBuilt=false;
+function renderVista(){
+  var v=VISTA[S.realm]||VISTA[0], el=$('vista');
+  el.style.setProperty('--sky1',v.s1); el.style.setProperty('--sky2',v.s2);
+  el.style.setProperty('--sky3',v.s3); el.style.setProperty('--orb',v.orb);
+  el.style.setProperty('--ink',v.ink); el.style.setProperty('--mist',v.mist);
+  $('vistaRealm').textContent=realm().n;
+  if(!motesBuilt){
+    var h='';
+    for(var i=0;i<16;i++){
+      h+='<i style="left:'+(4+Math.random()*92).toFixed(1)+'%;bottom:'+(Math.random()*30).toFixed(1)+
+         '%;animation-duration:'+(7+Math.random()*11).toFixed(1)+'s;animation-delay:-'+(Math.random()*14).toFixed(1)+'s"></i>';
+    }
+    $('vistaMotes').innerHTML=h; motesBuilt=true;
+  }
+  $('vistaMotes').classList.toggle('on',S.realm>=2);
+  /* 境界越高，人立得越高、越亮 */
+  var f=$('vistaFigure');
+  f.style.bottom=(15+S.realm*2.4)+'%';
+  f.style.boxShadow=S.realm>=4?('0 0 8px 3px '+v.orb):'0 0 0 1px rgba(236,228,216,.10)';
+}
+function renderLadder(){
+  var box=$('ladder'); if(box.childNodes.length===REALMS.length){
+    Array.prototype.forEach.call(box.children,function(c,i){
+      c.className='lad'+(i<S.realm?' done':i===S.realm?' now':'');
+    }); return;
+  }
+  box.innerHTML='';
+  REALMS.forEach(function(r,i){
+    var d=document.createElement('div');
+    d.className='lad'+(i<S.realm?' done':i===S.realm?' now':'');
+    d.innerHTML='<i></i>'+r.n.replace('期','');
+    d.title=r.n+'　'+r.sub+'　寿元 '+r.life;
+    box.appendChild(d);
+  });
+}
+function renderLifering(){
+  var lm=lifeMax(), left=Math.max(0,1-S.age/lm);
+  var C=2*Math.PI*32;
+  var fg=$('lrFg');
+  fg.style.strokeDasharray=C.toFixed(1);
+  fg.style.strokeDashoffset=(C*(1-left)).toFixed(1);
+  fg.setAttribute('class','lr-fg'+(left<0.15?' crit':left<0.35?' warn':''));
+  $('lrAge').textContent=S.age;
+  $('lrMax').textContent='/'+lm;
+}
+var ROOT_ELEM={'天灵根':['天'],'变异雷灵根':['雷'],'变异风灵根':['风'],
+ '双灵根':['金','木'],'三灵根':['金','木','水'],'四灵根':['金','木','水','火'],
+ '五行伪灵根':['金','木','水','火','土']};
+var PENTA={'金':[21,1],'木':[40,14.8],'水':[32.8,37.2],'火':[9.2,37.2],'土':[2,14.8]};
+function renderRootDiag(){
+  var box=$('rootDiag');
+  if(!S.rootRevealed){box.innerHTML='';$('rootDesc').textContent='六岁方测';return;}
+  var on=ROOT_ELEM[S.root.n]||[];
+  var special=on.length===1&&PENTA[on[0]]===undefined;
+  var h='';
+  Object.keys(PENTA).forEach(function(k){
+    var p=PENTA[k], lit=on.indexOf(k)>=0;
+    h+='<u class="e'+k+(lit?' on':'')+'" style="left:'+p[0]+'px;top:'+p[1]+'px">'+k+'</u>';
+  });
+  if(special)h+='<u class="e'+on[0]+' on" style="left:21px;top:21px">'+on[0]+'</u>';
+  box.innerHTML=h;
+  $('rootDesc').textContent=S.root.d.length>26?S.root.d.slice(0,26)+'…':S.root.d;
+}
+
+/* ---------------- render ---------------- */
+function syncAll(){
+  var r=realm(),need=cultNeed(),lm=lifeMax();
+  $('realmBig').textContent=r.n;
+  $('realmSub').textContent=r.sub;
+  $('yrTag').textContent=r.n+' · '+S.age+'岁';
+  $('cultNum').textContent=fmt(S.cult)+' / '+fmt(need);
+  $('cultBar').style.width=Math.min(100,S.cult/need*100)+'%';
+  $('ageNum').textContent=S.age+' / '+lm;
+  var lp=(1-S.age/lm)*100;
+  $('ageBar').style.width=Math.max(0,lp)+'%';
+  $('ageBar').className=lp<25?'hurt':'';
+  $('stoneNum').textContent=fmt(S.stones);
+  $('silverNum').textContent=fmt(S.silver)+' 两';
+  $('rootNum').textContent=S.rootRevealed?S.root.n:'未测';
+  $('rateNum').textContent=yearRate()?('+'+yearRate().toFixed(1)+'/年'):'无法修炼';
+  $('powNum').textContent=fmt(power());
+  $('hurtNum').textContent=INJURY_NAME[S.injury||0];
+  $('hurtNum').style.color=S.injury?'var(--redb)':'';
+  renderVista();renderLadder();renderLifering();renderRootDiag();
+  $('eqGong').textContent=S.gong?S.gong.n:'无';
+  $('eqBao').textContent=S.bao?S.bao.n:'无';
+  $('eqDong').textContent=S.dong?S.dong.n:'山间茅屋';
+  $('eqTian').textContent=S.tian?S.tian.n:'无';
+  var tl=$('tList');tl.innerHTML='';
+  S.talents.forEach(function(t){
+    var li=document.createElement('li');
+    li.innerHTML='<b class="tier-'+t.t+'" style="color:inherit">'+t.n+' <span class="tier-'+t.t+'" style="font-size:10px">['+t.t+']</span></b>'+t.ed;
+    tl.appendChild(li);
+  });
+  var fl=$('factList');
+  if(fl){
+    fl.innerHTML='';
+    if(!S.facts.length){fl.innerHTML='<li class="empty">世事未定</li>';}
+    else S.facts.forEach(function(f){var li=document.createElement('li');li.textContent=f;fl.appendChild(li);});
+  }
+  var bagTab=document.querySelector('.tabbar button[data-tab="bag"]');
+  if(bagTab)bagTab.textContent=bagName();
+  renderCultOpts();renderShop();renderBag();
+  renderDao();
+  if(S.lastOpts)renderOpts();
+}
+function addLog(age,txt,cls){
+  S.log.push({age:age,txt:txt,cls:cls||''});
+  var ul=$('chron');
+  var li=document.createElement('li');
+  if(cls)li.className=cls;
+  li.innerHTML='<span class="age">'+(age===0?'降生':age+'岁')+'</span><span>'+txt+'</span>';
+  ul.appendChild(li);
+  ul.scrollTop=ul.scrollHeight;
+}
+function say(t,load){$('say').classList.toggle('load',!!load);$('say').textContent=t;}
+
+var KEYS=['A','B','C','D','E'];
+function setOpts(list){
+  S.lastOpts=list||[];
+  renderOpts();
+}
+function renderOpts(){
+  var box=$('opts');box.innerHTML='';
+  var brkFirst=S.cult>=cultNeed()&&S.realm<REALMS.length-1&&!S.ended;
+  var list=S.lastOpts;
+  if(brkFirst){
+    var trib=tribChance();
+    var b=document.createElement('button');
+    b.className='opt breakthrough';
+    var tribWarn='';
+    if(trib>0){
+      tribWarn='<div style="margin-top:10px;padding:10px 14px;border:1px solid var(--red);background:rgba(165,59,59,.12);'+
+        'font-family:var(--sans);font-size:12px;line-height:1.7;color:var(--redb)">'+
+        '⚡ 天劫已至。元婴之后，突破失败有 <b style="font-size:15px">'+trib.toFixed(0)+'%</b> 概率直接身死道消——不仅修为倒退，形神俱灭。'+
+        (realm().pill?(hasItem(realm().pill)?'<br>你已备下<b style="color:var(--goldb)">'+realm().pill+'</b>，天劫之威可减半。':'<br>备足<b style="color:var(--goldb)">'+realm().pill+'</b>可令天劫减半，但你手中尚无此物。'):'')+
+        '</div>';
+    }
+    b.innerHTML='<span class="k">★</span>尝试突破至 '+REALMS[S.realm+1].n+
+      '<small>成功率 '+brkChance()+'%'+
+      (realm().pill?('　'+(hasItem(realm().pill)?'已备'+realm().pill:'缺'+realm().pill+'，强冲重罚')):'')+'</small>';
+    b.onclick=function(){doBreak();};
+    b.disabled=S.busy||S.ended;
+    box.appendChild(b);
+    if(tribWarn){var dw=document.createElement('div');dw.innerHTML=tribWarn;box.appendChild(dw.firstChild);}
+  }
+  (list||[]).forEach(function(txt,i){
+    if(!txt)return;
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="k">'+(KEYS[i]||'')+'</span>'+txt;
+    b.onclick=function(){aiTurn(txt);};
+    b.disabled=S.busy||S.ended;
+    box.appendChild(b);
+  });
+}
+function renderCultOpts(){
+  var box=$('cultOpts');box.innerHTML='';
+  if(!S.gong&&S.realm===0){
+    box.innerHTML='<p class="empty">你还没有任何功法在手，凡人之躯无从修炼。<br><br>凡俗营生换不来灵石，却能换来银两。攒够 <b style="color:var(--goldb)">3000 两</b>，便能从落魄散修手里买下那本最粗浅的《引气诀》——这是凡人唯一的一线生机。<br><br>去"行动"里做工、经商、卖命，一文一文地攒吧。</p>';
+    return;
+  }
+  /* 高境界一闭关就是几百年，档位必须跟着境界放大，否则要点上百次 */
+  var SPANS=[[1,5,20,50],[1,5,20,50],[1,10,30,80],[5,20,60,150],
+             [10,50,150,400],[20,100,300,800],[30,150,500,1200],
+             [50,250,800,2000],[100,500,1500,4000],[100,500,1500,4000]];
+  (SPANS[S.realm]||[1,5,20,50]).forEach(function(y,i){
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="k">'+KEYS[i]+'</span>闭关 '+y+' 年<small>预计修为 +'+(yearRate()*y).toFixed(0)+'　灵石 +'+fmt(income()*y)+'　年龄 '+S.age+' → '+(S.age+y)+'</small>';
+    b.onclick=function(){doCultivate(y);};
+    b.disabled=S.busy||S.ended;
+    box.appendChild(b);
+  });
+}
+function itemExtra(it){
+  var e=[];
+  if(it.mult)e.push('修炼 x'+it.mult);
+  if(it.power)e.push('战力 +'+it.power);
+  if(it.income)e.push('年入 +'+it.income);
+  if(it.cap)e.push('容量 '+it.cap+' 格');
+  return e.join('　');
+}
+function renderShop(){
+  var body=$('shopBody');body.innerHTML='';
+
+  /* ---- 摆摊：卖自己背包里的东西 ---- */
+  var h0=document.createElement('div');h0.className='sec-h';
+  h0.textContent='摆摊出售 · 你的'+bagName()+'（'+invSlots()+'/'+bagCap()+' 格）';
+  body.appendChild(h0);
+  var mine=Object.keys(S.inv).filter(function(k){return S.inv[k]>0;});
+  if(!mine.length){
+    var p=document.createElement('p');p.className='empty';p.textContent='你没有任何东西可卖。';body.appendChild(p);
+  }else{
+    var sg=document.createElement('div');sg.className='shop-grid';
+    mine.forEach(function(k){
+      var it=ITEM_INDEX[k];if(!it)return;
+      var gain=sellPrice(it);
+      var equipped=(S.gong&&S.gong.n===k)||(S.bao&&S.bao.n===k);
+      var d=document.createElement('div');d.className='item';
+      d.innerHTML='<div class="nm">'+it.n+' ×'+S.inv[k]+'<span class="tg tier-'+it.t+'">'+it.t+'</span></div>'+
+        '<div class="ds">'+(equipped?'<span style="color:var(--redb)">（正在使用，卖掉即失去）</span><br>':'')+it.d+'</div>'+
+        '<div class="bt"><span class="pr">售得 '+fmt(gain)+' 灵石</span></div>';
+      var b=document.createElement('button');
+      b.textContent='卖出';b.disabled=S.busy||S.ended;
+      b.onclick=function(){sellItem(it);};
+      d.querySelector('.bt').appendChild(b);
+      sg.appendChild(d);
+    });
+    body.appendChild(sg);
+  }
+
+  /* ---- 收购：坊市货架 ---- */
+  Object.keys(SHOP).forEach(function(cat){
+    var h=document.createElement('div');h.className='sec-h';h.textContent='坊市 · '+cat;body.appendChild(h);
+    var g=document.createElement('div');g.className='shop-grid';
+    SHOP[cat].forEach(function(it){
+      var price=shopPrice(it.p);
+      var locked=S.realm<it.r;
+      var owned=false;
+      if(cat==='洞府')owned=(S.dong===it);
+      else if(cat==='产业')owned=(S.tian===it);
+      else if(cat==='灵兽')owned=(S.beast===it);
+      else if(cat==='功法'||cat==='法宝'||cat==='容器')owned=hasItem(it.n);
+      var d=document.createElement('div');
+      d.className='item'+(owned?' owned':'');
+      var extra=itemExtra(it);
+      d.innerHTML='<div class="nm">'+it.n+'<span class="tg tier-'+it.t+'">'+it.t+'</span></div>'+
+        '<div class="ds">'+it.d+(extra?'<br><span style="color:var(--jadeb)">'+extra+'</span>':'')+'</div>'+
+        '<div class="bt"><span class="pr">'+fmt(price)+' 灵石</span></div>';
+      var btn=document.createElement('button');
+      btn.textContent=owned?'已有':(locked?REALMS[it.r].n+'方可':(S.stones<price?'灵石不足':'购入'));
+      btn.disabled=owned||locked||S.stones<price||S.busy||S.ended;
+      btn.onclick=function(){buy(cat,it,price);};
+      d.querySelector('.bt').appendChild(btn);
+      /* 唯一肯收凡人银子的东西 */
+      if(it.sp&&!owned&&!locked){
+        var pr2=document.createElement('div');
+        pr2.className='bt';pr2.style.marginTop='4px';
+        pr2.innerHTML='<span class="pr" style="color:var(--dim)">或 '+fmt(it.sp)+' 两银子</span>';
+        var b2=document.createElement('button');
+        b2.textContent=S.silver<it.sp?'银两不足':'以银两购入';
+        b2.disabled=S.silver<it.sp||S.busy||S.ended;
+        b2.onclick=function(){buySilver(cat,it);};
+        pr2.appendChild(b2);
+        d.appendChild(pr2);
+      }
+      g.appendChild(d);
+    });
+    body.appendChild(g);
+  });
+}
+function renderBag(){
+  var body=$('bagBody');body.innerHTML='';
+  var head=document.createElement('p');head.className='shop-note';
+  var bb=bagBest();
+  head.innerHTML='<b style="color:var(--goldb)">'+bagName()+'</b>　'+invSlots()+' / '+bagCap()+' 格'+
+    (bb?'':'　—— 你现在只有一个粗布背包，装不了几样东西。练气之后可在坊市换个储物袋。');
+  body.appendChild(head);
+
+  var keys=Object.keys(S.inv).filter(function(k){return S.inv[k]>0;});
+  if(!keys.length){body.innerHTML+='<p class="empty">空空如也。</p>';return;}
+
+  BAG_CATS.forEach(function(cat){
+    var ks=keys.filter(function(k){return ITEM_INDEX[k]&&ITEM_INDEX[k].cat===cat;});
+    if(!ks.length)return;
+    var h=document.createElement('div');h.className='sec-h';h.textContent=cat;body.appendChild(h);
+    var g=document.createElement('div');g.className='bag-grid';
+    ks.forEach(function(k){
+      var it=ITEM_INDEX[k];
+      var equipped=(S.gong&&S.gong.n===k)||(S.bao&&S.bao.n===k);
+      var d=document.createElement('div');d.className='item';
+      var extra=itemExtra(it);
+      d.innerHTML='<div class="nm">'+it.n+' ×'+S.inv[k]+'<span class="tg tier-'+it.t+'">'+it.t+'</span>'+
+        (equipped?'<span class="tg" style="color:var(--goldb)">使用中</span>':'')+'</div>'+
+        '<div class="ds">'+it.d+(extra?'<br><span style="color:var(--jadeb)">'+extra+'</span>':'')+'</div>'+
+        '<div class="bt"><span class="pr">'+
+          (cat==='丹药'?(it.use==='break'?'突破时自动服用':'可服用'):
+           cat==='材料'?'炼制之用':
+           cat==='容器'?'随身容器':'可装备')+'</span></div>';
+      var bt=d.querySelector('.bt');
+      if(cat==='丹药'&&it.use!=='break'){
+        var b1=document.createElement('button');b1.textContent='服下';
+        b1.disabled=S.busy||S.ended;b1.onclick=function(){usePill(it);};bt.appendChild(b1);
+      }
+      if((cat==='功法'||cat==='法宝')&&!equipped){
+        var b2=document.createElement('button');b2.textContent=(cat==='功法'?'修习':'祭炼');
+        b2.disabled=S.busy||S.ended;b2.onclick=function(){equipItem(it);};bt.appendChild(b2);
+      }
+      g.appendChild(d);
+    });
+    body.appendChild(g);
+  });
+}
+
+/* ---------------- actions ---------------- */
+function buy(cat,it,price){
+  if(S.stones<price){toast('灵石不足');return;}
+  if(cat==='灵兽'){
+    S.stones-=price;
+    S.beast=it;S.beastGrow=0;
+    addLog(S.age,'购入'+it.n+'，付灵石 '+fmt(price)+'，余 '+fmt(S.stones)+'。','big');
+    addFact('「'+it.n+'」来历：'+S.age+'岁于坊市花'+fmt(price)+'灵石买来');
+    toast('－'+fmt(price)+' 灵石　余 '+fmt(S.stones));
+    syncAll();
+    return;
+  }
+  if(BAG_CATS.indexOf(cat)>=0){
+    if(!hasItem(it.n)&&invSlots()>=bagCap()){toast(bagName()+'已满，先卖掉些东西');return;}
+  }
+  S.stones-=price;
+  if(cat==='洞府'){ S.dong=it; }
+  else if(cat==='产业'){ S.tian=it; }
+  else {
+    addItem(it.n,1);
+    if(cat==='功法'&&(!S.gong||it.mult>S.gong.mult))S.gong=it;
+    if(cat==='法宝'&&(!S.bao||it.power>S.bao.power))S.bao=it;
+  }
+  addLog(S.age,'购入'+it.n+'，付灵石 '+fmt(price)+'，余 '+fmt(S.stones)+'。');
+  if(BAG_CATS.indexOf(cat)>=0)addFact('「'+it.n+'」来历：'+S.age+'岁于坊市花'+fmt(price)+'灵石买来');
+  toast('－'+fmt(price)+' 灵石　余 '+fmt(S.stones));
+  syncAll();
+}
+/* 银两只能买到最粗浅的功法——这是凡人唯一的一线生机 */
+function buySilver(cat,it){
+  if(!it.sp||S.silver<it.sp){toast('银两不足');return;}
+  if(!hasItem(it.n)&&invSlots()>=bagCap()){toast(bagName()+'已满');return;}
+  S.silver-=it.sp;
+  addItem(it.n,1);
+  if(cat==='功法'&&(!S.gong||it.mult>S.gong.mult))S.gong=it;
+  addLog(S.age,'倾尽银两 '+fmt(it.sp)+' 两，从散修手里换来《'+it.n+'》，余银 '+fmt(S.silver)+' 两。','big');
+  addFact('「'+it.n+'」来历：'+S.age+'岁花'+fmt(it.sp)+'两银子从落魄散修手中买来');
+  toast('－'+fmt(it.sp)+' 两银子');
+  syncAll();
+}
+function sellItem(it){
+  if(!hasItem(it.n))return;
+  var g=sellPrice(it);
+  delItem(it.n,1);
+  S.stones+=g;
+  addLog(S.age,'摆摊卖出'+it.n+'，得灵石 '+fmt(g)+'，余 '+fmt(S.stones)+'。');
+  toast('＋'+fmt(g)+' 灵石　余 '+fmt(S.stones));
+  syncAll();
+}
+function equipItem(it){
+  if(it.cat==='功法'){S.gong=it;addLog(S.age,'改修《'+it.n+'》。');toast('已改修 '+it.n);}
+  else if(it.cat==='法宝'){S.bao=it;addLog(S.age,'祭炼'+it.n+'。');toast('已祭炼 '+it.n);}
+  syncAll();
+}
+function usePill(it){
+  if(!hasItem(it.n))return;
+  delItem(it.n,1);
+  if(it.use==='cult'){S.cult+=it.v;addLog(S.age,'服下'+it.n+'，修为 +'+it.v+'。');toast('修为 +'+it.v);}
+  if(it.use==='life'){S.age=Math.max(1,S.age-it.v);addLog(S.age,'服下'+it.n+'，寿元得续 '+it.v+' 年。','big');toast('寿元 +'+it.v);}
+  if(it.use==='heal'){
+    var was=S.injury||0;
+    S.injury=0;
+    S.age=Math.max(1,S.age-it.v);
+    addLog(S.age,'服下'+it.n+'，'+(was?INJURY_NAME[was]+'尽愈':'略补亏损')+'，寿元得续 '+it.v+' 年。',was?'big':'');
+    toast(was?'伤势尽愈':'寿元 +'+it.v);
+  }
+  syncAll();
+}
+
+/* ===================== 炼丹 ===================== */
+function renderDan(){
+  var db=$('danBody');
+  if(!S.profs||!S.profs['丹修']){
+    db.innerHTML='<p style="color:var(--dim);font-style:italic;text-align:center;padding:30px">唯有<b style="color:var(--goldb)">丹修</b>能掌此术。你既未走丹道，只能望炉兴叹。</p>';
+    return;
+  }
+  var dv=S.profs['丹修'];
+  var b=aggregateProfBonus();
+  var alchRate=b.alchemy||0;
+  var html='<div style="font-size:12px;color:var(--dim);margin-bottom:12px">丹修等级：丹修'+
+    '　基础成功率 <b style="color:var(--jadeb)">'+alchRate+'%</b>　经验 '+dv.xp+'/'+
+    (PROF_XP[dv.lv]||9999)+'</div>';
+  
+  ALCHEMY_RECIPES.forEach(function(r){
+    var hasAll=true;
+    var costHtml='';
+    r.cost.forEach(function(c){
+      var have=(S.inv[c[0]]||0)>=c[1];
+      if(!have)hasAll=false;
+      costHtml+=' <span style="color:'+(have?'var(--jadeb)':'var(--redb)')+'">'+c[0]+'×'+c[1]+'</span>';
+    });
+    var locked=r.lv>dv.lv;
+    var successRate=Math.min(95,Math.round(alchRate*(r.base/55)));
+    html+='<div class="opt" style="margin-bottom:8px;'+(locked||!hasAll?'opacity:.45;':'')+
+      'display:flex;align-items:center;justify-content:space-between">'+
+      '<div><b>'+(r.pidx?r.pidx.n:r.n)+'</b><small>'+costHtml+'　成功率 '+successRate+'%'+
+      (locked?'　需丹修'+r.lv+'级':'')+'</small></div>'+
+      '<button class="btn sm"'+(locked||!hasAll||S.busy?' disabled':'')+
+      ' onclick="doAlchemy(\''+r.n+'\')">开炉</button></div>';
+  });
+  db.innerHTML=html;
+}
+
+function doAlchemy(name){
+  var r=ALCHEMY_RECIPES.find(function(x){return x.n===name;});
+  if(!r||S.busy)return;
+  var ok=true;
+  r.cost.forEach(function(c){if((S.inv[c[0]]||0)<c[1])ok=false;});
+  if(!ok){toast('材料不足');return;}
+  var b=aggregateProfBonus();
+  var alchRate=b.alchemy||0;
+  var rate=Math.min(95,Math.round(alchRate*(r.base/55)));
+  r.cost.forEach(function(c){delItem(c[0],c[1]);});
+  addFact('炼丹消耗：'+r.cost.map(function(c){return c[0]+'×'+c[1];}).join('、'));
+  if(Math.random()*100<rate){
+    addItem(r.n,1);
+    if(S.profs['丹修']){S.profs['丹修'].xp=(S.profs['丹修'].xp||0)+15;}
+    tryLevelUp();
+    addLog(S.age,'开炉成功，炼得'+r.n+'一枚。','big');
+    addFact('炼丹所得：'+r.n+'×1');
+    toast('炼成 '+r.n+'！');
+    say('丹炉开启，灵光迸现——'+r.n+'出炉。你微微点头，这一炉还算满意。');
+  }else{
+    if(S.profs['丹修']){S.profs['丹修'].xp=(S.profs['丹修'].xp||0)+5;}
+    tryLevelUp();
+    addLog(S.age,'炼丹失败，炉渣满地。');
+    toast('炼丹失败……');
+    say('丹炉中一声闷响，黑烟散尽后只剩焦渣。你叹了口气。');
+  }
+  syncAll();
+}
+
+function tryLevelUp(){
+  Object.keys(S.profs||{}).forEach(function(pn){
+    var d=S.profs[pn];
+    if(!d.lv||d.lv>=5)return;
+    var need=PROF_XP[d.lv];
+    if(d.xp>=need){
+      d.lv++;
+      var pi=PROFESSIONS.findIndex(function(x){return x.n===pn;});
+      addLog(S.age,'道途精进！'+pn+'晋为 '+PROFESSIONS[pi].levels[d.lv-1]+'。','big');
+      addFact('道途晋级：'+pn+'→'+PROFESSIONS[pi].levels[d.lv-1]);
+    }
+  });
+}
+
+window.doAlchemy=doAlchemy;
+
+/* ===================== 学习道途 ===================== */
+function learnProfession(name){
+  var p=PROFESSIONS.find(function(x){return x.n===name;});
+  if(!p)return false;
+  if(S.profs[name]){toast('你已是'+name);return false;}
+  S.profs[name]={lv:1,xp:0};
+  addLog(S.age,'拜入道途：'+name+'。','big');
+  addFact('道途：'+S.age+'岁开始修行'+name+'之道');
+  toast('开始修行 '+name+' 之道');
+  syncAll();
+  return true;
+}
+
+function joinSect(name){
+  if(S.sect){toast('你已有宗门：'+S.sect.name);return false;}
+  S.sect={name:name,joined:S.age,income:Math.max(20,S.realm*30)};
+  addLog(S.age,'拜入'+name+'，成为宗门弟子。','big');
+  addFact('宗门：'+S.age+'岁拜入'+name);
+  toast('拜入 '+name);
+  syncAll();
+  return true;
+}
+
+function leaveSect(){
+  if(!S.sect){toast('你本就是散修');return false;}
+  var old=S.sect.name;
+  S.sect=null;
+  addLog(S.age,'离开'+old+'，重归散修之身。');
+  addFact('宗门：'+S.age+'岁离开'+old);
+  toast('脱离 '+old);
+  syncAll();
+  return true;
+}
+
+// 暴露给 HTML
+window.learnProf=learnProfession;
+window.joinSect=joinSect;
+window.leaveSect=leaveSect;
+
+/* ===================== 灵兽 ===================== */
+function renderDao(){
+  var db=$('daoBody');
+  var html='';
+  
+  // 职业部分
+  html+='<div class="card" style="margin-bottom:12px">'+
+    '<h3 style="margin:0 0 10px;font-size:14px;color:var(--goldb)">已修道途</h3>';
+  if(!S.profs||!Object.keys(S.profs).length){
+    html+='<p style="color:var(--dim);font-style:italic;font-size:12px">尚未涉足任何道途。游历中或有机缘拜师学艺。</p>';
+  }else{
+    Object.keys(S.profs).forEach(function(pn){
+      var p=PROFESSIONS.find(function(x){return x.n===pn;});
+      var d=S.profs[pn];
+      var needXp=PROF_XP[d.lv]||9999;
+      var pct=d.lv>=5?100:Math.min(100,(d.xp/needXp*100)).toFixed(0);
+      html+='<div style="border:1px solid var(--rule);padding:10px 13px;margin-bottom:6px">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center">'+
+        '<b style="color:var(--jadeb);font-size:13.5px">'+p.n+'</b>'+
+        '<span style="font-size:11px;color:var(--dim2)">'+p.levels[d.lv-1]+'</span></div>'+
+        '<div style="margin-top:5px;height:5px;background:var(--ink2);border:1px solid var(--rule)">'+
+        '<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--jade),var(--jadeb))"></div></div>'+
+        '<div style="font-size:10px;color:var(--dim);margin-top:3px">经验 '+d.xp+'/'+needXp+'</div></div>';
+    });
+  }
+  html+='</div>';
+  
+  // 炼丹部分（仅丹修可见）
+  if(S.profs&&S.profs['丹修']){
+    var b=aggregateProfBonus();
+    var alchRate=b.alchemy||0;
+    html+='<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 10px;font-size:14px;color:var(--goldb)">丹房</h3>'+
+      '<div style="font-size:11px;color:var(--dim);margin-bottom:8px">成功率 <b style="color:var(--jadeb)">'+alchRate+'%</b></div>';
+    ALCHEMY_RECIPES.forEach(function(r){
+      var hasAll=true;
+      var costHtml='';
+      r.cost.forEach(function(c){
+        var have=(S.inv[c[0]]||0)>=c[1];
+        if(!have)hasAll=false;
+        costHtml+=' <span style="color:'+(have?'var(--jadeb)':'var(--redb)')+'">'+c[0]+'×'+c[1]+'</span>';
+      });
+      var locked=r.lv>S.profs['丹修'].lv;
+      var successRate=Math.min(95,Math.round(alchRate*(r.base/55)));
+      html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule2);'+
+        (locked||!hasAll?'opacity:.45;':'')+'">'+
+        '<div><b style="font-size:12px">'+(r.pidx?r.pidx.n:r.n)+'</b>'+
+        '<span style="font-size:10px;color:var(--dim)">'+costHtml+'　成功率 '+successRate+'%'+
+        (locked?'　需丹修'+r.lv+'级':'')+'</span></div>'+
+        '<button class="btn sm"'+(locked||!hasAll||S.busy?' disabled':'')+
+        ' onclick="doAlchemy(\''+r.n+'\')">炼</button></div>';
+    });
+    html+='</div>';
+  }
+  
+  // 宗门部分
+  html+='<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 10px;font-size:14px;color:var(--goldb)">宗门</h3>';
+  if(S.sect){
+    html+='<p style="font-size:12px;color:var(--jadeb);margin:0 0 6px"><b>'+S.sect.name+'</b>　弟子　俸禄 '+S.sect.income+' 灵石/年</p>'+
+      '<button class="btn sm ghost" onclick="leaveSect()">脱离宗门</button>';
+  }else{
+    html+='<p style="font-size:12px;color:var(--dim);margin:0 0 6px">散修之身，无门无派。</p>'+
+      '<button class="btn sm" onclick="joinSect(\'青云宗\')">拜入青云宗</button>';
+  }
+  html+='</div>';
+  
+  // 灵兽/同伴部分
+  html+='<div class="card"><h3 style="margin:0 0 10px;font-size:14px;color:var(--goldb)">同伴</h3>';
+  if(!S.beast){
+    html+='<p style="font-size:12px;color:var(--dim);font-style:italic">暂无灵兽相伴。去坊市看看灵兽之卵。</p>';
+  }else{
+    var b=S.beast;
+    var grown=S.beastGrow>=b.grow;
+    var growPct=Math.min(100,S.beastGrow/b.grow*100).toFixed(0);
+    var stage=grown?'成年':(growPct>60?'幼年':'幼崽');
+    var pwr=grown?b.pwr:Math.round(b.pwr*0.3*(S.beastGrow/b.grow));
+    html+='<div class="beast-card" style="margin-bottom:0">'+
+      '<div class="bnm">'+b.n.replace('卵','').replace('蛋','').replace('幼体','').replace('雏鸟','')+
+      ' <span style="font-size:10px;color:var(--dim2)">['+stage+']</span></div>'+
+      '<div style="font-size:11px;color:var(--dim);line-height:1.5">'+b.d+'</div>'+
+      '<div class="bst">成长：'+growPct+'%　战力加成：+'+pwr+'</div></div>';
+  }
+  html+='</div>';
+  
+  db.innerHTML=html;
+}
+
+function randEvent(years){
+  // 每 10 年一次判定机会。好事与坏事各走独立roll，幸运对好事是增幅、对坏事是减伤。
+  var chances=Math.max(1,Math.round(years/10));
+  var out=[];
+  for(var i=0;i<chances;i++){
+    var luckOffset=totalLuck()*0.5;
+    // 好事判定：正幸运降低线值更易触发，负幸运抬高线值更难触发
+    var goodRoll=Math.random()*100 - luckOffset;
+    if(goodRoll<7){
+      var g=Math.round(cultNeed()*0.12);
+      S.cult+=g;out.push({t:'顿悟，修为暴涨 '+g,c:'big'});
+    } else if(goodRoll<13&&S.realm>0){
+      var st=Math.round(80*(S.realm+1)*(1+Math.random()));
+      S.stones+=st;out.push({t:'偶得散碎灵石 '+fmt(st),c:''});
+    }
+    // 坏事判定：正幸运抬高线值更难触发，负幸运降低线值更易触发
+    var badRoll=Math.random()*100 + luckOffset;
+    if(badRoll<6){
+      var lose=Math.round(cultNeed()*0.08), yl=Math.max(3,Math.round(lifeMax()*(0.005+Math.random()*0.01)));
+      S.cult=Math.max(0,S.cult-lose);S.age+=yl;
+      out.push({t:'走火入魔，修为倒退 '+lose+'，折损寿元 '+yl+' 年',c:'bad'});
+    }
+  }
+  return out;
+}
+
+function doCultivate(years){
+  if(S.busy||S.ended)return;
+  var rate=yearRate();
+  if(!rate){toast('没有功法，无从修炼');return;}
+  var before=S.age, gained=Math.round(rate*years);
+  S.cult+=gained;
+  S.stones+=income()*years;
+  S.age+=years;
+  /* 每年灵兽成长与职业经验累积 */
+  for(var y=0;y<years;y++){
+    if(S.beast&&S.beastGrow<S.beast.grow)S.beastGrow=Math.min(S.beast.grow,S.beastGrow+1);
+    Object.keys(S.profs||{}).forEach(function(pn){
+      S.profs[pn].xp=(S.profs[pn].xp||0)+1;
+      if(S.profs[pn].lv<5&&S.profs[pn].xp>=PROF_XP[S.profs[pn].lv]){
+        S.profs[pn].lv++;
+        var pi=PROFESSIONS.findIndex(function(x){return x.n===pn;});
+        addFact('道途晋级：'+pn+'→'+PROFESSIONS[pi].levels[S.profs[pn].lv-1]);
+      }
+    });
+  }
+  /* 静修本身就是疗愈——漫长闭关岁月中，伤势会慢慢平复 */
+  if(S.injury&&Math.random()<Math.min(0.95,years*0.12)){
+    S.injury--;
+    addLog(S.age,'伤势渐愈，已是'+(S.injury?INJURY_NAME[S.injury]:'无恙')+'。',S.injury?'':'big');
+  }
+  var evs=randEvent(years);
+  var evTxt=evs.map(function(e){return e.t;}).join('；');
+  addLog(before+'→'+S.age,'闭关'+years+'年，修为 +'+gained+(evTxt?'；'+evTxt:'')+'。',evs.some(function(e){return e.c==='bad';})?'bad':'');
+  syncAll();
+  if(checkDeath())return;
+  var facts='玩家闭关了'+years+'年（'+before+'岁→'+S.age+'岁），修为增加'+gained+'，当前 '+S.cult+'/'+cultNeed()+'。'+(evTxt?('期间：'+evTxt+'。'):'期间平淡无事。');
+  aiTurn('（闭关）'+facts+'请以"数十年寒暑"的笔法写这段闭关岁月。');
+}
+
+function doBreak(){
+  if(S.busy||S.ended)return;
+  var need=realm().pill, hasPill=need&&hasItem(need);
+  var chance=brkChance();
+  var ok=Math.random()*100<chance;
+  if(hasPill){delItem(need,1);}
+  var from=realm().n,to=REALMS[S.realm+1].n;
+  var facts;
+  if(ok){
+    S.realm++;S.cult=0;
+    addLog(S.age,'突破成功，'+from+' → '+to+'！','big');
+    facts='玩家从'+from+'突破到'+to+'，判定结果：成功'+(hasPill?('（服用了'+need+'）'):'')+'。成功率原本只有'+chance+'%。';
+    toast('突破成功：'+to);
+  }else{
+    var lose=Math.round(cultNeed()*(S.eff.scatter?0.55:0.3));
+    /* 折损寿元按本境界寿数的 1%~3% 计：大乘一次失败要赔上百年，才配叫"重挫" */
+    var yl=Math.max(3,Math.round(lifeMax()*(0.01+Math.random()*0.02)))*(S.eff.scatter?2:1);
+    S.cult=Math.max(0,S.cult-lose);S.age+=yl;
+    addLog(S.age,'突破'+to+'失败，修为倒退 '+lose+'，折损寿元 '+yl+' 年。','bad');
+    facts='玩家尝试从'+from+'突破到'+to+'，判定结果：失败。修为倒退'+lose+'，折损寿元'+yl+'年。成功率只有'+chance+'%。';
+    toast('突破失败');
+    /* 元婴以上，突破失败要引来天劫——这一关过不去是真会死的 */
+    var trib=tribChance();
+    if(trib>0&&Math.random()*100<trib){
+      syncAll();
+      addLog(S.age,'天劫加身，身死道消。','bad');
+      finish('天劫之下，形神俱灭',
+        '你强冲'+to+'不成，气机溃散引来天劫。雷光落下，连元神都未及逃逸——'+
+        '这一世的百般算计，尽数化作一捧焦土。　（天劫死亡概率 '+trib.toFixed(0)+'%）');
+      return;
+    }
+  }
+  syncAll();
+  if(checkDeath())return;
+  if(S.realm>=REALMS.length-1){
+    finish('飞升','你踏碎虚空，这方天地再也困不住你。');
+    return;
+  }
+  aiTurn('（突破）'+facts+'请只描写这次突破的经过与结果，不要改判成败。');
+}
+
+/* 让年龄跟着剧情走：叙事里流逝了几年，程序就推进几年。
+   这几年不是闭关，修行只能算六成；但宗门供奉、灵田产业照收 */
+function applyTime(r,action){
+  if(!action||action.charAt(0)==='（')return;   /* 闭关突破自己会算年份，不重复推进 */
+  var y=Math.round(Number(r.years)||0);
+  if(y<=0)return;
+  y=Math.min(20,y);
+  var before=S.age;
+  var gain=Math.round(yearRate()*y*0.6);
+  S.age+=y;
+  S.cult+=gain;
+  if(S.realm>0)S.stones+=income()*y;
+  addLog(before+'→'+S.age,'岁月流逝 '+y+' 年'+(gain>0?('，修为 +'+gain):'')+'。');
+  checkDeath();
+}
+
+/* ===================== 战斗系统 ===================== */
+var combatState=null;
+
+function startCombat(dangerLv, threatOverride, onEnd){
+  var threat=threatOverride||DANGER_THREAT[dangerLv];
+  var pPly=power();
+  var nmyHp=Math.round(threat*1.2);
+  var plyHp=Math.round(lifeMax()*0.6+S.realm*15);
+  var nmyPow=Math.round(threat*0.8);
+  
+  combatState={
+    dangerLv: dangerLv,
+    enemyName: dangerLv<=2?'敌修':dangerLv<=3?'强敌':dangerLv<=4?'魔头':'上古凶兽',
+    enemyMaxHp: nmyHp, enemyHp: nmyHp,
+    playerMaxHp: plyHp, playerHp: plyHp,
+    enemyPow: nmyPow, playerPow: pPly,
+    turns: 0, log: [], onEnd: onEnd
+  };
+  
+  $('combatTitle').textContent='⚔ 斗法 —— '+DANGER_NAME[dangerLv];
+  $('cNmyName').textContent=combatState.enemyName;
+  renderCombatHP();
+  $('combatLog').innerHTML='';
+  addCombatLog('对方先发制人！');
+  
+  var acts=$('combatActions');acts.innerHTML='';
+  COMBAT_ACTIONS.forEach(function(act){
+    var btn=document.createElement('button');
+    btn.textContent=act.n;
+    btn.title=act.d;
+    btn.onclick=function(){doCombatAction(act);};
+    acts.appendChild(btn);
+  });
+  
+  $('combatPanel').classList.add('on');
+}
+
+function renderCombatHP(){
+  if(!combatState)return;
+  $('cPlyHp').textContent=combatState.playerHp+'/'+combatState.playerMaxHp;
+  $('cNmyHp').textContent=combatState.enemyHp+'/'+combatState.enemyMaxHp;
+  $('cPlyBar').style.width=(combatState.playerHp/combatState.playerMaxHp*100)+'%';
+  $('cNmyBar').style.width=(combatState.enemyHp/combatState.enemyMaxHp*100)+'%';
+}
+
+function addCombatLog(txt){
+  combatState.log.push(txt);
+  var lg=$('combatLog');
+  var p=document.createElement('div');p.textContent=txt;
+  lg.appendChild(p);
+  lg.scrollTop=lg.scrollHeight;
+}
+
+function doCombatAction(act){
+  if(!combatState||combatState.playerHp<=0||combatState.enemyHp<=0)return;
+  
+  var dmg=0, selfDmg=0;
+  
+  if(act.flee){
+    var fleeChance=30+totalLuck()*0.8+S.realm*3;
+    if(Math.random()*100<fleeChance){
+      addCombatLog('你脚底抹油，瞬间遁出百里之外——逃得性命！');
+      endCombat('fled');
+      return;
+    }else{
+      addCombatLog('遁逃失败！退路被截断，陷入被动。');
+      selfDmg=Math.round(combatState.enemyPow*0.5);
+      combatState.playerHp-=selfDmg;
+      addCombatLog('你遭受追击，损失 '+selfDmg+' 点气血。');
+      renderCombatHP();
+      if(combatState.playerHp<=0){endCombat('death');return;}
+      combatState.turns++;
+      return;
+    }
+  }
+  
+  if(act.heal){
+    var pill=null;
+    ['疗伤丹','聚气散','筑基丹','结丹灵药','元婴丹'].forEach(function(n){
+      if(!pill&&hasItem(n)&&ITEM_INDEX[n]&&ITEM_INDEX[n].cat==='丹药')pill=n;
+    });
+    if(pill){
+      delItem(pill,1);
+      var heal=Math.round(combatState.playerMaxHp*0.25);
+      combatState.playerHp=Math.min(combatState.playerMaxHp,combatState.playerHp+heal);
+      addCombatLog('你吞下一粒'+pill+'，恢复 '+heal+' 点气血。');
+    }else{
+      addCombatLog('你翻遍衣袋，一粒丹药都没有找到……');
+      selfDmg=Math.round(combatState.enemyPow*0.15);
+      combatState.playerHp-=selfDmg;
+      addCombatLog('分心之际，对方趁机出手，你损失 '+selfDmg+' 点气血。');
+    }
+    renderCombatHP();
+    if(combatState.playerHp<=0){endCombat('death');return;}
+    combatState.turns++;
+    return;
+  }
+  
+  if(act.needBao&&!S.bao){
+    addCombatLog('你未装备法宝，只能以肉身硬撼。');
+    dmg=Math.round(combatState.playerPow*0.7);
+    selfDmg=Math.round(combatState.enemyPow*0.5);
+  }else{
+    var crit=1;
+    if(S.profs&&S.profs['剑修']){
+      var b=aggregateProfBonus();
+      if(Math.random()*100<(b.crit||0)){crit=1.8;addCombatLog('剑气如虹！暴击！！');}
+    }
+    dmg=Math.round(combatState.playerPow*act.dmg*crit);
+    selfDmg=Math.round(combatState.enemyPow*act.selfDmg);
+  }
+  
+  dmg+=Math.round((Math.random()-0.5)*dmg*0.4);
+  selfDmg+=Math.round((Math.random()-0.5)*selfDmg*0.3);
+  dmg=Math.max(1,dmg);selfDmg=Math.max(0,selfDmg);
+  
+  combatState.enemyHp-=dmg;
+  combatState.playerHp-=selfDmg;
+  
+  if(act.needBao&&S.bao)addCombatLog('你祭出'+S.bao.n+'——'+act.n+'造成 '+dmg+' 点伤害。');
+  else addCombatLog(act.n+'造成 '+dmg+' 点伤害，自身损失 '+selfDmg+' 点气血。');
+  
+  if(selfDmg>0&&!act.needBao){
+    addCombatLog('对方反击，你损失 '+selfDmg+' 点气血。');
+  }
+  
+  renderCombatHP();
+  
+  if(combatState.enemyHp<=0){endCombat('win');return;}
+  if(combatState.playerHp<=0){endCombat('death');return;}
+  
+  combatState.turns++;
+}
+
+function endCombat(result){
+  var cb=combatState.onEnd;
+  $('combatPanel').classList.remove('on');
+  combatState=null;
+  if(cb)cb(result);
+}
+
+function killEnd(title,text){
+  S.ended=true;
+  $('endTitle').textContent=title;
+  $('endText').textContent=text;
+  $('endStats').innerHTML='享年 '+S.age+' 岁　终身境界 '+realm().n+'　灵根 '+S.root.n+'<br>'+
+    '道途 '+(Object.keys(S.profs||{}).length?Object.keys(S.profs).map(function(p){
+      var pi=PROFESSIONS.findIndex(function(x){return x.n===p;});
+      return p+(pi>=0?PROFESSIONS[pi].levels[S.profs[p].lv-1]:'');
+    }).join('、'):'无');
+  $('endCard').classList.add('on');
+  setOpts([]);
+  S.busy=true;syncAll();
+}
+
+/* 结算本回合的凶险。返回要追加到叙事后面的那句话（Promise）；若身死，resolve(null) */
+function applyDanger(r,action){
+  if(!action||action.charAt(0)==='（')return Promise.resolve('');
+  var lv=Math.max(0,Math.min(5,Math.round(Number(r.danger)||0)));
+  if(lv<=0)return Promise.resolve('');
+  
+  return new Promise(function(resolve){
+    startCombat(lv, r.threat||DANGER_THREAT[lv], function(result){
+      if(result==='fled'){
+        var y=2+Math.round(Math.random()*4);
+        S.age+=y;
+        if(!S.injury)S.injury=1;
+        addLog(S.age,'遁逃脱险，折损寿元 '+y+' 年。','bad');
+        if(checkDeath()){resolve(null);return;}
+        syncAll();
+        resolve((r.end_hurt||'')+'（遁逃脱险，寿元 −'+y+' 年）');
+      }else if(result==='win'){
+        Object.keys(S.profs||{}).forEach(function(pn){
+          S.profs[pn].xp=(S.profs[pn].xp||0)+Math.round((r.threat||DANGER_THREAT[lv])*0.05);
+          if(S.profs[pn].lv<5&&S.profs[pn].xp>=PROF_XP[S.profs[pn].lv]){
+            S.profs[pn].lv++;
+            var pi=PROFESSIONS.findIndex(function(x){return x.n===pn;});
+            addFact('道途晋级：'+pn+'→'+PROFESSIONS[pi].levels[S.profs[pn].lv-1]);
+          }
+        });
+        addLog(S.age,'力敌'+DANGER_NAME[lv]+'，战而胜之。','big');
+        syncAll();
+        resolve((r.end_safe||'')+'（战而胜之）');
+      }else{
+        var tail=r.end_death||'你的意识在剧痛中散去，这一世到此为止。';
+        say(((r.narration||'')+' '+tail).trim());
+        addLog(S.age,'力战不敌，身死道消。','bad');
+        killEnd('战死于'+DANGER_NAME[lv],tail);
+        resolve(null);
+      }
+    });
+  });
+}
+
+function checkDeath(){
+  if(S.age>=lifeMax()){
+    finish('寿元耗尽，坐化', '你终究没能跨过下一道坎。'+S.root.n+'的资质，'+realm().n+'的境界，'+S.age+'年的寿数——这已是绝大多数修士的归宿。');
+    return true;
+  }
+  return false;
+}
+function finish(title,text){
+  S.ended=true;
+  $('endTitle').textContent=title;
+  $('endText').textContent=text;
+  $('endStats').innerHTML='享年 '+S.age+' 岁　终身境界 '+realm().n+'　灵根 '+S.root.n+'<br>'+
+    '天赋 '+S.talents.map(function(t){return t.n+'['+t.t+']';}).join('、')+'<br>'+
+    '道途 '+(Object.keys(S.profs||{}).length?Object.keys(S.profs).map(function(p){
+      var pi=PROFESSIONS.findIndex(function(x){return x.n===p;});
+      return p+(pi>=0?PROFESSIONS[pi].levels[S.profs[p].lv-1]:'');
+    }).join('、'):'无')+'<br>'+
+    '身后遗留灵石 '+fmt(S.stones)+'　功法 '+(S.gong?S.gong.n:'无')+'　法宝 '+(S.bao?S.bao.n:'无');
+  $('endCard').classList.add('on');
+  setOpts([]);
+  S.busy=true;syncAll();
+}
+
+/* ---------------- AI ---------------- */
+function snapshot(action){
+  return [
+    '出身='+S.origin.n,
+    '灵根='+S.root.n+'（'+S.root.d+'）',
+    '天赋='+S.talents.map(function(t){return t.n+'['+t.t+']';}).join('、'),
+    '境界='+realm().n+'　年龄='+S.age+'/'+lifeMax()+'岁　修为='+S.cult+'/'+cultNeed(),
+    '战力='+power()+'（评估凶险时务必参照此数）　伤势='+INJURY_NAME[S.injury||0],
+    '道途='+(Object.keys(S.profs||{}).length?Object.keys(S.profs).map(function(p){
+      var pi=PROFESSIONS.findIndex(function(x){return x.n===p;});
+      return p+(pi>=0?PROFESSIONS[pi].levels[S.profs[p].lv-1]:'');
+    }).join('、'):'无')+'',
+    '宗门='+(S.sect?S.sect.name+'弟子':'散修'),
+    '灵石='+S.stones+'　银两='+S.silver+'两　功法='+(S.gong?S.gong.n:'无')+'　法宝='+(S.bao?S.bao.n:'无')+'　洞府='+(S.dong?S.dong.n:'茅屋'),
+    bagName()+'（'+invSlots()+'/'+bagCap()+'格）='+(invSlots()?Object.keys(S.inv).map(function(k){return k+'×'+S.inv[k];}).join('、'):'空'),
+    '',
+    '【已确立的事实 · 绝不可推翻】',
+    (S.facts.length?S.facts.map(function(f,i){return (i+1)+'. '+f;}).join('\n'):'（暂无）'),
+    '',
+    '最近经历：',
+    S.story.slice(-12).join('\n'),
+    '',
+    '本回合事实：'+action
+  ].join('\n');
+}
+/* 剧情造成的灵石与物品增减，全部经此处落账，保证货币实时同步 */
+/* 判断两次行动是不是"差不多的选项"，防止反复点同类选项刷机缘 */
+function similarAct(a,b){
+  if(!a||!b)return false;
+  if(a===b)return true;
+  var set={},common=0,i;
+  for(i=0;i<a.length;i++)set[a[i]]=1;
+  for(i=0;i<b.length;i++)if(set[b[i]]){common++;set[b[i]]=0;}
+  return common/Math.max(a.length,b.length)>=0.6;
+}
+function applyRewards(r,action){
+  if(!r)return;
+  var notes=[];
+
+  /* 防刷闸：只拦"重复薅同一个机缘的收益"。
+     绝不拦损失；也绝不拦那些上一次根本没兑现过的行动（比如找回自己丢掉的东西） */
+  var isPlayerAct=action&&action.charAt(0)!=='（';
+  var blockGain=false;
+  if(isPlayerAct){
+    blockGain=(S.recentActs||[]).some(function(p){return p&&p.paid&&similarAct(p.text,action);});
+  }
+  var paid=false;
+
+  var sd=Math.round(Number(r.stone_delta)||0);
+  if(sd>0&&blockGain)sd=0;
+  /* 同一岁之内只兑现一次灵石横财——机缘不会一年之内反复砸在同一个人头上。
+     这条比"文本像不像"可靠得多：换个说法再点一遍也没用 */
+  if(sd>0&&S.stoneWindfallAge===S.age){sd=0;notes.push('同年之内，再无横财');}
+  if(sd>0)sd=Math.min(sd,maxStoneGain());
+  if(sd<0)sd=Math.max(sd,-S.stones);
+  if(sd){
+    S.stones+=sd;
+    if(sd>0){paid=true;S.stoneWindfallAge=S.age;}
+    notes.push('灵石 '+(sd>0?'+':'−')+fmt(Math.abs(sd)));
+  }
+  var vd=Math.round(Number(r.silver_delta)||0);
+  if(vd>0&&blockGain)vd=0;
+  if(vd>0)vd=Math.min(vd,800); /* 凡俗营生攒钱是慢功夫 */
+  if(vd<0)vd=Math.max(vd,-S.silver);
+  if(vd){
+    S.silver+=vd;
+    if(vd>0)paid=true;
+    notes.push('银两 '+(vd>0?'+':'−')+fmt(Math.abs(vd))+' 两');
+  }
+  var granted=0;
+  (r.gain_items||[]).forEach(function(n){
+    if(blockGain)return;
+    var it=ITEM_INDEX[n];
+    if(!it)return;
+    if(granted>=1)return;                                   /* 一回合最多白得一件 */
+    if(BAG_CATS.indexOf(it.cat)<0)return;                   /* 洞府产业不能凭空白送 */
+    if(it.r>S.realm)return;                                 /* 境界不到，这等机缘轮不到你 */
+    if((TIER_RANK[it.t]||0)>maxGrantTier())return;          /* 品阶超标，白捡上品功法免谈 */
+    if(UNIQUE_CATS.indexOf(it.cat)>=0&&hasItem(n))return;   /* 功法法宝容器唯一，已有就不再给 */
+    if(S.recentGrants.indexOf(n)>=0)return;                 /* 近期刚给过，同一机缘不重复兑现 */
+    if(addItem(n,1)){
+      granted++;paid=true;
+      S.recentGrants.push(n);
+      if(S.recentGrants.length>10)S.recentGrants.shift();
+      notes.push('得「'+n+'」');
+      var why=(action||'机缘').replace(/^（[^）]*）/,'').slice(0,20);
+      addFact('「'+n+'」来历：'+S.age+'岁因「'+why+'」所得');
+    }else{
+      notes.push(bagName()+'装不下「'+n+'」，只得作罢');
+    }
+  });
+  (r.lose_items||[]).forEach(function(n){
+    if(hasItem(n)){delItem(n,1);notes.push('失「'+n+'」');}
+  });
+
+  if(isPlayerAct){
+    S.recentActs.push({text:action,paid:paid});
+    if(S.recentActs.length>4)S.recentActs.shift();
+  }
+  if(blockGain&&!paid){
+    var wanted=(Number(r.stone_delta)||0)>0||(Number(r.silver_delta)||0)>0||((r.gain_items||[]).length>0);
+    if(wanted)addLog(S.age,'旧地重游，机缘已尽，一无所得。');
+  }
+
+  if(notes.length){
+    addLog(S.age,notes.join('；')+'　（余灵石 '+fmt(S.stones)+'）');
+    toast(notes.join('　'));
+  }
+}
+
+/* 单条事实入册；物品来历由程序自己写，不经过 AI */
+function addFact(f){
+  if(!f)return;
+  if(S.facts.indexOf(f)>=0)return;
+  S.facts.push(f);
+  while(S.facts.length>40)S.facts.shift();
+}
+/* 把 AI 本回合确立的世界事实存进程序，作为唯一真相源 */
+function applyFacts(r){
+  if(!r||!r.new_facts)return;
+  r.new_facts.forEach(function(f){
+    if(typeof f!=='string')return;
+    f=f.trim();
+    if(!f||f.length>60)return;
+    if(S.facts.indexOf(f)>=0)return;
+    S.facts.push(f);
+  });
+  while(S.facts.length>40)S.facts.shift();
+}
+
+async function callAI(sysPrompt,userContent){
+  var resp=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+    body:JSON.stringify({model:'deepseek-chat',temperature:.9,response_format:{type:'json_object'},
+      messages:[{role:'system',content:sysPrompt},{role:'user',content:userContent}]})
+  });
+  if(!resp.ok){var e=await resp.text();throw new Error('HTTP '+resp.status+'：'+e.slice(0,160));}
+  var data=await resp.json();
+  var raw=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+  if(!raw)throw new Error('返回为空');
+  return JSON.parse(raw);
+}
+
+var OPEN_PROMPT=[
+ '你是一款凡人流修仙文字游戏的开场引擎，风格冷硬克制，参照《凡人修仙传》。',
+ '玩家刚刚降生。你要写他从出生到六岁的童年编年，以及六岁那年测灵根的一幕。',
+ '只输出一个JSON对象，不要markdown代码块：',
+ '{"childhood":[{"age":1,"text":"…"},{"age":2,"text":"…"},{"age":3,"text":"…"},{"age":4,"text":"…"},{"age":5,"text":"…"}],"narration":"…","options":["…","…","…"],"new_facts":["…"]}',
+ 'new_facts：把这段开场里确立的关键人物写下来，每条不超过30字，格式如"父亲张老实：山村猎户，尚在世"。父母、师长、测灵根的修士等凡是提到姓名或身份的人都要写。这些将成为后续绝不可推翻的事实。',
+ 'childhood：必须5条，年龄依次为1、2、3、4、5岁。每条不超过26字，编年体记事口吻，平实简短，像族谱旁批。要能看出出身与天赋的影子（比如病弱之躯就多灾多病，商贾之家就早早识数）。',
+ '铁律：童年这5条里绝不可出现修炼、灵气、灵石、法术、修士传功等内容——此时孩子还没测灵根，什么都不懂。',
+ 'narration：六岁那年测灵根的场景，3-4句。必须写出测定结果，以及旁人（父母、测灵根的修士、同村人）的真实反应——伪灵根遭嗤笑"废物"、四灵根被敷衍打发、三灵根勉强算个好消息、双灵根引发震动、天灵根或变异灵根则测灵修士当场变色。参照铁律十一的灵根态度等级。',
+ 'options：测完灵根之后，这个六岁孩子接下来能做的3个行动，每条不超过18字。',
+ '严禁现代科学词汇解释修仙。'
+].join('\n');
+
+async function openingTurn(){
+  S.busy=true;syncAll();
+  $('err').classList.remove('on');
+  say('光阴推演中……',true);
+  var fallback=['在村里四处乱跑','缠着大人打听仙师的事','回家帮工'];
+  try{
+    var content='出身：'+S.origin.n+'（'+S.origin.d+'）\n'+
+      '天赋：'+S.talents.map(function(t){return t.n+'['+t.t+']（'+t.d+'）';}).join('；')+'\n'+
+      '六岁测灵根的结果（程序已判定，不许更改）：'+S.root.n+'——'+S.root.d;
+    var r=await callAI(OPEN_PROMPT,content);
+    /* 童年的红线只有一条：这孩子不该会修炼、不该懂修仙——他连灵根都还没测。
+       但出身自带的家当（老仆临终留下的灵石、父母遗下的残破功法）本就该在童年
+       交代来历，那是家底而非本事，不该一并砍掉。所以黑名单按出身动态放行。 */
+    var allow=[];
+    if(S.stones>0)allow.push('灵石','灵气');
+    if(S.origin.gong)allow.push('功法');
+    var words=['灵石','灵气','灵根','修炼','修仙','功法','法术','法器','丹药',
+               '引气','吐纳','真气','仙缘','筑基'].filter(function(w){return allow.indexOf(w)<0;});
+    var BANNED=new RegExp('('+words.join('|')+')');
+    var FILLER=['啼声洪亮，乳母说是个好养活的。','能走稳了，爱坐在门槛上看天。',
+                '跟着大人下地，帮不上什么忙。','识得几个字，也认得几种野草。',
+                '个头长得慢，却很少生病。'];
+    (r.childhood||[]).slice(0,5).forEach(function(c,i){
+      if(!c||!c.text)return;
+      var t=String(c.text);
+      if(BANNED.test(t))t=FILLER[i]||'这一年平平淡淡地过去了。';
+      addLog(c.age||(i+1),t);
+    });
+    applyFacts(r);
+    revealRoot();
+    var nar=r.narration||('六岁那年，测灵石按在你掌心，测出'+S.root.n+'。');
+    say(nar);
+    S.story.push('六岁测灵根，结果：'+S.root.n);
+    S.story.push('叙述：'+nar);
+    setOpts(r.options&&r.options.length?r.options:fallback);
+  }catch(err){
+    revealRoot();
+    say('六岁那年，测灵石按在你掌心，测出'+S.root.n+'。'+S.root.d);
+    $('err').textContent='童年推演失败：'+err.message+'（不影响继续游玩）';
+    $('err').classList.add('on');
+    setOpts(fallback);
+  }finally{
+    S.busy=false;syncAll();
+  }
+}
+function revealRoot(){
+  S.age=6;
+  S.rootRevealed=true;
+  addLog(6,'测灵根：'+S.root.n+'。','big');
+}
+
+async function aiTurn(action,isOpen){
+  if(S.ended||S.busy)return;
+  /* 回合令牌：一次行动的结算只允许兑现一次，任何迟到/重复的响应一律作废 */
+  var myTurn=++S.turnSeq;
+  S.busy=true;syncAll();
+  $('err').classList.remove('on');
+  say(isOpen?'天机推演中……':'推演中……',true);
+  try{
+    var r=await callAI(SYS_PROMPT,snapshot(action));
+    if(myTurn!==S.turnSeq)return;   /* 已被后续回合取代，本次结果丢弃，绝不重复入账 */
+    applyTime(r,action);
+    if(!S.ended){applyRewards(r,action);applyFacts(r);}
+    var tail=S.ended?'':await applyDanger(r,action);
+    if(tail===null)return;          /* 已横死终局，叙事已由 applyDanger 写好 */
+    var nar=((r.narration||'……')+(tail?'　'+tail:'')).trim();
+    say(nar);
+    S.story.push('事实：'+action);S.story.push('叙述：'+nar);
+    if(S.ended)return;
+    setOpts(r.options);
+  }catch(err){
+    $('err').textContent='出错了：'+err.message+'（可重试）';
+    $('err').classList.add('on');
+    say('（推演失败，请重试）');
+    setOpts(['继续修行','四处走走','清点家当']);
+  }finally{
+    S.busy=false;syncAll();
+    if(S.ended){S.busy=true;}
+  }
+}
+
+$('freeBtn').onclick=function(){var v=$('freeText').value.trim();if(v){$('freeText').value='';aiTurn(v);}};
+$('freeText').addEventListener('keydown',function(e){if(e.key==='Enter'){var v=this.value.trim();if(v){this.value='';aiTurn(v);}}});
+
+/* tabs */
+Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(x){x.classList.remove('on');});
+    Array.prototype.forEach.call(document.querySelectorAll('.tabpane'),function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    $('pane-'+b.dataset.tab).classList.add('on');
+  };
+});
+
+$('restartBtn').onclick=function(){
+  $('endCard').classList.remove('on');
+  $('game').classList.remove('on');
+  $('chron').innerHTML='';
+  $('birth').style.display='block';
+};
+})();
+</script>
+</body>
+</html>

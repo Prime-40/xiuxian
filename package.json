@@ -1,0 +1,12 @@
+{
+  "name": "xiuxian2",
+  "version": "1.0.0",
+  "description": "问道长生 - 凡人流修仙文字游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
