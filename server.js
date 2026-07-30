@@ -51,6 +51,16 @@ http.createServer(function(req,res){
     if(e){res.writeHead(404);res.end('404');}
     else{res.writeHead(200,{'Content-Type':MIME[ext]||'text/plain'});res.end(d);}
   });
-}).listen(CFG.port,function(){
-  console.log('问道长生 已启动，端口 '+CFG.port);
+}).listen(CFG.port,'0.0.0.0',function(){
+  /* 必须显式绑 0.0.0.0：只绑 localhost 的话，容器外的反向代理连不进来，
+     Railway 那边就会一直返回 502 Application failed to respond */
+  console.log('=================================');
+  console.log('问道长生 已启动');
+  console.log('监听地址 0.0.0.0:'+CFG.port);
+  console.log('process.env.PORT = '+(process.env.PORT===undefined?'(未设置，回落到 8765)':process.env.PORT));
+  console.log('=================================');
 });
+
+/* 别让一个异常把整个进程带走——否则 Railway 只会显示 502，看不出原因 */
+process.on('uncaughtException',function(e){console.error('未捕获异常：',e&&e.message);});
+process.on('unhandledRejection',function(e){console.error('未处理的 Promise 拒绝：',e&&e.message);});
